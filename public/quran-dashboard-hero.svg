@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-labelledby="title">
+<title id="title">Al-Qur’an terbuka di atas rehal kayu</title>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f5d98a" stop-opacity=".08"/><stop offset="1" stop-color="#071f19" stop-opacity=".15"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#bd8840"/><stop offset="1" stop-color="#57371d"/></linearGradient>
+ <linearGradient id="cover" x2="1" y2="1"><stop stop-color="#23835a"/><stop offset="1" stop-color="#063c2c"/></linearGradient>
+ <linearGradient id="page" x2="0" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#dfc991"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#d5a64e"/><stop offset="1" stop-color="#8a6128"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="380" cy="220" rx="235" ry="16" fill="#041b14" opacity=".38" filter="url(#shadow)"/>
+<path d="M155 197 380 231 605 197 580 219 380 247 180 219Z" fill="url(#wood)" stroke="#d6ad61" stroke-width="2"/>
+<path d="m205 190 175 30 175-30-37 33-138 23-138-23Z" fill="#895b2c" stroke="#e2bd70" stroke-width="2"/>
+<path d="m248 163 132 38 132-38-23 42-109 32-109-32Z" fill="url(#wood)" stroke="url(#gold)" stroke-width="2"/>
+<path d="M380 197 277 231m103-34 103 34" stroke="#d8ad5c" stroke-width="7" stroke-linecap="round"/>
+<path d="M172 93Q275 45 380 105v99Q270 145 172 181Z" fill="url(#cover)" stroke="url(#gold)" stroke-width="4"/>
+<path d="M588 93Q485 45 380 105v99Q490 145 588 181Z" fill="url(#cover)" stroke="url(#gold)" stroke-width="4"/>
+<path d="M185 91Q283 49 380 105v77Q282 133 185 171Z" fill="url(#page)" stroke="#bd9149" stroke-width="2"/>
+<path d="M575 91Q477 49 380 105v77Q478 133 575 171Z" fill="url(#page)" stroke="#bd9149" stroke-width="2"/>
+<path d="M380 105v99" stroke="#a47a3a" stroke-width="3"/>
+<g fill="none" stroke="#9a7438" stroke-width="2" opacity=".72">
+ <path d="M205 99q76-32 157 12M205 112q76-32 157 12M205 125q76-32 157 12M205 138q76-32 157 12M555 99q-76-32-157 12M555 112q-76-32-157 12M555 125q-76-32-157 12M555 138q-76-32-157 12"/>
+</g>
+<path d="M190 95Q285 55 380 111Q475 55 570 95" fill="none" stroke="#fff0c2" stroke-width="4" opacity=".9"/>
+<path d="M205 168Q290 132 380 190Q470 132 555 168" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<path d="M238 165 380 205 522 165" fill="none" stroke="#e8c66e" stroke-width="2"/>
+<path d="M380 110v88" stroke="#c89b4d" stroke-width="2"/>
+<path d="M365 153h30m-15-15v30" stroke="#c59a4d" stroke-width="2" opacity=".7"/>
+<path d="M380 34c-20 19-44 27-70 31 9 28 32 46 70 56 38-10 61-28 70-56-26-4-50-12-70-31Z" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".65"/>
+<path d="M380 46c-13 13-29 20-48 24 8 18 23 30 48 38 25-8 40-20 48-38-19-4-35-11-48-24Z" fill="none" stroke="#f1d58a" stroke-width="1" opacity=".6"/>
+<g fill="#f0d48b" opacity=".85"><circle cx="115" cy="112" r="3"/><circle cx="645" cy="112" r="3"/><circle cx="145" cy="58" r="2"/><circle cx="615" cy="58" r="2"/></g>
+</svg>
