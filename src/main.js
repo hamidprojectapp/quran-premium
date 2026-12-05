@@ -114,7 +114,7 @@ async function syncPrayerReminders({force=false}={}){
      alarmDate.setMinutes(alarmDate.getMinutes()-Number(setting.lead||0));
      if(alarmDate.getTime()<=Date.now())continue;
      const dateKey=yyyy+'-'+mm.padStart(2,'0')+'-'+dd.padStart(2,'0');
-     events.push({id:dateKey+'-'+name,name,at:alarmDate.getTime(),sound:setting.sound||'short',enabled:true});
+     events.push({id:dateKey+'-'+name,name,at:alarmDate.getTime(),sound:setting.sound||'short',group:'prayer',enabled:true});
     }
    }
   }
