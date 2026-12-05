@@ -326,3 +326,17 @@
 :root[data-theme="light"] .tracker-check{background:#fffefa;border-color:#e5dfcf}
 :root[data-theme="light"] .tracker-field input,:root[data-theme="light"] .tracker-field textarea,:root[data-theme="light"] .zakat-form input{background:#fffefa;color:#183b30;border-color:#d9dfd7}
 :root[data-theme="light"] .hijri-day{background:#f4f5ef}
+
+
+/* Penyempurnaan tab kalkulator zakat */
+.zakat-gold-reference{display:grid;gap:8px;padding:13px;margin:14px 0;border:1px solid rgba(216,182,106,.25);border-radius:14px;background:rgba(216,182,106,.055)}
+.zakat-gold-reference>label{display:grid;gap:7px;color:var(--muted);font-size:10px}
+.zakat-gold-reference input{width:100%;padding:12px;border:1px solid rgba(216,182,106,.3);border-radius:11px;background:#102e27;color:#fff;font:inherit;font-size:12px}
+.zakat-gold-reference .reset{width:100%}
+.zakat-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0}
+.zakat-tabs button{min-width:0;padding:11px 5px;border:1px solid rgba(216,182,106,.25);border-radius:10px;background:rgba(255,255,255,.035);color:var(--muted);font-size:10px}
+.zakat-tabs button.active{border-color:#d8b66a;background:rgba(216,182,106,.16);color:var(--gold);font-weight:700}
+.zakat-tab-panel{padding:4px 0}
+.zakat-tab-panel[hidden]{display:none!important}
+:root[data-theme="light"] .zakat-gold-reference{background:#f6f5ef;border-color:#e5dfcf}
+:root[data-theme="light"] .zakat-gold-reference input{background:#fffefa;color:#183b30;border-color:#d9dfd7}
