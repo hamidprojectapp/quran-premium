@@ -340,3 +340,21 @@
 .zakat-tab-panel[hidden]{display:none!important}
 :root[data-theme="light"] .zakat-gold-reference{background:#f6f5ef;border-color:#e5dfcf}
 :root[data-theme="light"] .zakat-gold-reference input{background:#fffefa;color:#183b30;border-color:#d9dfd7}
+
+
+/* Al-Ma'tsurat Sughra */
+.matsurat-period{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.matsurat-period button{padding:12px;border:1px solid rgba(216,182,106,.28);border-radius:11px;background:rgba(255,255,255,.035);color:var(--muted);font-weight:700}
+.matsurat-period button.active{background:rgba(216,182,106,.16);border-color:var(--gold);color:var(--gold)}
+.matsurat-progress{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:13px;padding:13px;margin:12px 0 17px;border:1px solid rgba(216,182,106,.22);border-radius:12px}
+.matsurat-progress>div:first-child{display:grid;gap:3px}.matsurat-progress b{color:var(--gold);font-size:13px}.matsurat-progress small{color:var(--muted);font-size:9px}
+.matsurat-progress-track{height:7px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.1)}.matsurat-progress-track span{display:block;height:100%;border-radius:10px;background:var(--gold);transition:width .2s}
+.matsurat-list{display:grid;gap:12px}
+.matsurat-card{padding:14px;border:1px solid rgba(216,182,106,.22);border-radius:14px;background:rgba(255,255,255,.025)}
+.matsurat-card.is-complete{border-color:rgba(105,176,129,.55)}
+.matsurat-card-head{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px}.matsurat-card-head>span{color:var(--gold);font-size:10px}.matsurat-card-head b{font-size:12px;line-height:1.5}.matsurat-card-head small{color:var(--muted);font-size:10px}
+.matsurat-arabic{padding:18px 4px 12px;color:#f0dfb6;font-family:serif;font-size:25px;line-height:2.05;text-align:right;overflow-wrap:anywhere}
+.matsurat-latin,.matsurat-translation{font-size:11px;line-height:1.8;overflow-wrap:anywhere}.matsurat-latin{color:var(--gold)}.matsurat-translation{color:var(--text)}
+.matsurat-reference{display:block;margin-top:8px;color:var(--muted);font-size:9px;line-height:1.6}
+.matsurat-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(216,182,106,.14)}.matsurat-card-foot>span{font-size:10px;color:var(--muted)}.matsurat-card-foot>span b{color:var(--gold)}.matsurat-card-foot button{min-width:90px;padding:9px 12px;font-size:10px}.matsurat-card-foot button:disabled{opacity:.7;background:rgba(105,176,129,.18);color:#9bd3a8}
+:root[data-theme="light"] .matsurat-card{background:#fffefa;border-color:#e5dfcf}:root[data-theme="light"] .matsurat-arabic{color:#174b39}:root[data-theme="light"] .matsurat-translation{color:#344b40}
