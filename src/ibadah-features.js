@@ -179,10 +179,9 @@ export async function handleIbadahFeatureClick(button,toast){
  if(button.dataset.matsuratCount!==undefined){const index=Number(button.dataset.matsuratCount),section=matsuratSughra.sections.find(x=>x.time===matsuratState.period)||matsuratSughra.sections[0],item=section.items[index];if(!item)return true;const key=matsuratTodayKey()+index,target=Math.max(1,Number(item.repeat)||1);matsuratState.counts[key]=Math.min(target,(Number(matsuratState.counts[key])||0)+1);write('quran-matsurat-progress',matsuratState.counts);const count=document.getElementById('matsurat-count-'+index);if(count)count.textContent=matsuratState.counts[key];const buttonDone=button;const complete=matsuratState.counts[key]>=target;if(complete){buttonDone.textContent='Selesai ✓';buttonDone.disabled=true;buttonDone.closest('.matsurat-card')?.classList.add('is-complete');}const total=section.items.filter((x,i)=>(Number(matsuratState.counts[matsuratTodayKey()+i])||0)>=Number(x.repeat||1)).length;const progress=document.getElementById('matsurat-progress-count'),bar=document.getElementById('matsurat-progress-bar');if(progress)progress.textContent=total+' / '+section.items.length;if(bar)bar.style.width=Math.round(total/section.items.length*100)+'%';return true;}
  const action=button.dataset.featureAction;if(!action)return false;
  if(action==='tracker-reset-goal'){
-  if(!window.confirm('Reset Target Khatam? Progres bacaan dan hitungan ayat khatam akan kembali ke 0. Checklist ibadah harian tetap disimpan.'))return true;
+  if(!window.confirm('Reset Target Khatam ke 0? Riwayat ayat yang pernah ditandai dan checklist ibadah harian tetap disimpan.'))return true;
   const state=read('quran-tracker-v2',null)||{goal:{targetDays:60,totalVerses:6236,dailyTarget:104,streakDays:7},days:{}};
   state.goal={...state.goal,currentVerse:0,currentJuz:1,currentPage:1};
-  Object.keys(state.days||{}).forEach(k=>{const day=state.days[k]||{};delete day.readAyahs;day.completedVerses=0;state.days[k]=day;});
   write('quran-tracker-v2',state);
   const legacy=read('quran-mutabaah',{});legacy.totalJuz=0;write('quran-mutabaah',legacy);
   const view=button.closest('.tracker-v2');if(view)view.outerHTML=trackerView();
