@@ -149,7 +149,7 @@ function downloadInspiration(blob){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inspirasi-quran-premium.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 async function shareInspiration(){
- const blob=inspirationBlob||await createInspirationBlob();
+ const blob=await createInspirationBlob();inspirationBlob=blob;
  const native=window.Capacitor?.Plugins?.InspirationShare;
  if(native?.share){
   const buffer=await blob.arrayBuffer(),bytes=new Uint8Array(buffer);let binary='';
@@ -176,7 +176,7 @@ export async function handleIbadahFeatureClick(button,toast){
  if(action==='zakat-calc'){const data={gold:Number(document.getElementById('z-gold').value)||0,income:Number(document.getElementById('z-income').value)||0,savings:Number(document.getElementById('z-savings').value)||0,goldGram:Number(document.getElementById('z-grams').value)||0,fitrah:Number(document.getElementById('z-fitrah').value)||0,people:Number(document.getElementById('z-people').value)||1,haul:!!document.getElementById('z-haul').checked};write('quran-zakat-input',data);calcZakat();return true;}
  if(action==='hijri-notify'){try{const plugin=window.Capacitor?.Plugins?.PrayerReminder;if(!plugin)throw new Error('Plugin notifikasi Android belum tersedia.');await plugin.requestNotificationPermission();const reminders=read('quran-hijri-reminders',{fast:false,events:false});const result=await scheduleHijriReminders(reminders);toast('Pengingat H-1 dijadwalkan: '+result.count+' tanggal.');}catch(error){toast(error?.message||'Pengingat belum dapat dijadwalkan.');}return true;}
  if(action==='inspire-preview'){try{await buildInspirationPreview();}catch(error){toast(error.message||'Kartu gagal dibuat.');}return true;}
- if(action==='inspire-save'){try{const blob=inspirationBlob||await buildInspirationPreview();downloadInspiration(blob);toast('Kartu PNG disiapkan untuk disimpan.');}catch(error){toast(error.message||'Kartu gagal disimpan.');}return true;}
+ if(action==='inspire-save'){try{const blob=await buildInspirationPreview();downloadInspiration(blob);toast('Kartu PNG disiapkan untuk disimpan.');}catch(error){toast(error.message||'Kartu gagal disimpan.');}return true;}
  if(action==='inspire-share'){try{await shareInspiration();}catch(error){if(error?.name!=='AbortError')toast(error?.message||'Kartu belum dapat dibagikan.');}return true;}
  return true;
 }
