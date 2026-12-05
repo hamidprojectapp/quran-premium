@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativePickerPlugin.class);
         registerPlugin(QiblaCompassPlugin.class);
         registerPlugin(PrayerReminderPlugin.class);
+        registerPlugin(InspirationSharePlugin.class);
         registerPlugin(GeolocationPlugin.class);
         super.onCreate(savedInstanceState);
     }
