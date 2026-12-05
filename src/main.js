@@ -37,6 +37,7 @@ function content(){
  if(S.page==='bookmark')return bookmarks();
  if(S.page==='ibadah')return ibadah();
  if(S.page==='tracker')return '<div class="tracker-screen"><button class="back tracker-screen-back" data-tracker-back>‹ Kembali ke Ruang Ibadah</button>'+renderIbadahFeature('tracker')+'</div>';
+ if(S.page==='ibadah-feature')return '<div class="tracker-screen"><button class="back tracker-screen-back" data-feature-back>‹ Kembali ke Ruang Ibadah</button><div id="tool"></div></div>';
  const reciters=[['ar.alafasy','Mishary Rashid Alafasy'],['ar.abdurrahmaansudais','Abdurrahman As-Sudais'],['ar.husary','Mahmoud Khalil Al-Husary'],['ar.husarymujawwad','Mahmoud Khalil Al-Husary (Mujawwad)'],['ar.minshawi','Muhammad Siddiq Al-Minshawi'],['ar.muhammadayyoub','Muhammad Ayyub'],['ar.muhammadjibreel','Muhammad Jibreel'],['ar.mahermuaiqly','Maher Al-Muaiqly'],['ar.shaatree','Abu Bakr Ash-Shaatree']];
  const arabicOptions=[['26','Kecil'],['30','Sedang'],['34','Besar'],['38','Sangat besar']];
  const translationOptions=[['12','Kecil'],['13','Sedang'],['15','Besar'],['17','Sangat besar']];
@@ -236,10 +237,9 @@ function showPermissionOnboarding(){
 }
 async function initializePrayerExperience(){try{const cached=localStorage.getItem('quran-prayer-schedule');if(cached){prayerSchedule=JSON.parse(cached);if(prayerSchedule?.timings)syncPrayerReminders();}}catch(error){localStorage.removeItem('quran-prayer-schedule');}showPermissionOnboarding();if(localStorage.getItem('quran-first-permissions-done')==='1'){try{const status=await Geolocation.checkPermissions();if(status.location==='granted'){const coords=await position();prayerLocation={latitude:coords.latitude,longitude:coords.longitude,label:coords.latitude.toFixed(3)+', '+coords.longitude.toFixed(3)};localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));await fetchPrayerSchedule(coords,{silent:true});}}catch(error){console.warn('Pemulihan jadwal sholat:',error);}}}
 function tool(name){
+ S.previousIbadahTool=S.ibadahTool;S.ibadahTool=name;S.page='ibadah-feature';render();
  const box=document.querySelector('#tool');if(!box)return;
- if(['adhkar','matsurat','tracker','hijri','zakat','inspiration'].includes(name)){S.previousIbadahTool=S.ibadahTool;S.ibadahTool=name;const heading=document.querySelector('.ibadah-heading'),menu=document.querySelector('.ibadah-grid');if(heading)heading.hidden=true;if(menu)menu.hidden=true;box.innerHTML=renderIbadahFeature(name);box.insertAdjacentHTML('afterbegin','<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>');return;}
- S.previousIbadahTool=S.ibadahTool;S.ibadahTool=name;
- const heading=document.querySelector('.ibadah-heading'),menu=document.querySelector('.ibadah-grid');if(heading)heading.hidden=true;if(menu)menu.hidden=true;
+ if(['adhkar','matsurat','hijri','zakat','inspiration'].includes(name)){box.innerHTML=renderIbadahFeature(name);box.insertAdjacentHTML('afterbegin','<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>');return;}
  if(name==='tasbih')box.innerHTML='<div class="panel tool"><label>DZIKIR HARIAN</label><h2>Tasbih Digital</h2><div class="count" id="count">'+tasbih+'</div><p>Subhanallah · Alhamdulillah · Allahu Akbar</p><button class="gold-button" id="tap">TAP UNTUK BERDZIKIR</button><button class="reset" id="reset">Atur ulang</button></div>';
  if(name==='duas')box.innerHTML='<div class="panel tool"><label>DOA HARIAN</label><h2>25 Doa Harian</h2><p>Kumpulan doa sehari-hari beserta bacaan Arab, latin, arti, dan sumber.</p>'+renderDuaList()+'</div>';
  if(name==='asma'){
@@ -257,7 +257,8 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(await handleIbadahFeatureClick(b,toast))return;
  if(b.hasAttribute('data-tracker-back')){S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
- if(b.hasAttribute('data-ibadah-back')){S.ibadahTool=null;S.previousIbadahTool=null;if(prayerCountdownTimer){clearInterval(prayerCountdownTimer);prayerCountdownTimer=null;}const h=document.querySelector('.ibadah-heading'),m=document.querySelector('.ibadah-grid'),box=document.querySelector('#tool');if(h)h.hidden=false;if(m)m.hidden=false;if(box)box.innerHTML='';return;}
+ if(b.hasAttribute('data-feature-back')){handleHardwareBack();return;}
+ if(b.hasAttribute('data-ibadah-back')){handleHardwareBack();return;}
  if(b.hasAttribute('data-detail-back')){handleHardwareBack();return;}
  if(b.dataset.themeChoice){S.theme=b.dataset.themeChoice;localStorage.setItem('quran-theme',S.theme);applyTheme();render();toast('Tema aplikasi diperbarui.');return;}
  if(b.hasAttribute('data-refresh-daily-verse')){loadDailyVerse(true);return;}
@@ -329,6 +330,7 @@ document.addEventListener('change',e=>{const n=e.target.dataset.prayerEnabled||e
 document.addEventListener('input',e=>{handleIbadahFeatureInput(e);if(e.target.id==='dua-search'){const box=document.querySelector('#tool');if(box){const query=e.target.value;const filtered=dailyDuas.filter(d=>(d.title+' '+d.meaning+' '+d.source).toLowerCase().includes(query.toLowerCase()));const count=box.querySelector('.dua-count');if(count)count.textContent=filtered.length+' dari '+dailyDuas.length+' doa';const list=box.querySelector('.dua-list');if(list)list.innerHTML=filtered.map(d=>'<article class=\"dua-card\"><div class=\"dua-card-top\"><span class=\"number\">'+(dailyDuas.indexOf(d)+1)+'</span><b>'+esc(d.title)+'</b></div><div class=\"arabic dua-arabic\">'+d.arabic+'</div><p class=\"dua-latin\">'+esc(d.latin)+'</p><p class=\"dua-meaning\">'+esc(d.meaning)+'</p><small class=\"dua-source\">Sumber: '+esc(d.source)+'</small></article>').join('')||'<p class=\"empty\">Doa tidak ditemukan.</p>';}}if(e.target.id==='search'){S.search=e.target.value;const arr=S.surahs.filter(x=>(x.name+' '+x.englishName+' '+x.number).toLowerCase().includes(S.search.toLowerCase()));document.querySelector('#list').innerHTML=arr.map(card).join('')||'<p class="empty">Surah tidak ditemukan.</p>'; }});
 function handleHardwareBack(){
  if(S.page==='tracker'){S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
+ if(S.page==='ibadah-feature'){if(S.ibadahTool==='prayer-settings'&&S.previousIbadahTool==='prayer'){tool('prayer');return;}if(prayerCountdownTimer){clearInterval(prayerCountdownTimer);prayerCountdownTimer=null;}if(qiblaListener){qiblaListener.remove();qiblaListener=null;window.Capacitor?.Plugins?.QiblaCompass?.stop();}S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
  if(S.page==='ibadah'&&S.ibadahTool){
   if(S.ibadahTool==='prayer-settings'&&S.previousIbadahTool==='prayer'){tool('prayer');return;}
   if(prayerCountdownTimer){clearInterval(prayerCountdownTimer);prayerCountdownTimer=null;}
