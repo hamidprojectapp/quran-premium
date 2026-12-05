@@ -245,3 +245,17 @@
 .verse-source span{color:var(--muted)}
 .daily-verse-loading{padding:26px 8px;color:var(--muted);font-size:12px;line-height:1.6}
 .daily-verse-retry{margin:0 auto 8px;padding:8px 15px;border:1px solid var(--gold);border-radius:18px;background:transparent;color:var(--gold);font-size:11px}
+
+/* Consistent lightweight line icons */
+.ui-icon-svg{display:block;width:22px;height:22px;flex:0 0 auto}
+.nav-item{gap:5px}
+.nav-item .nav-icon{display:grid;place-items:center;width:28px;height:25px}
+.nav-item .ui-icon-svg{width:22px;height:22px}
+.nav-item .nav-label{font-size:9px;line-height:1.1}
+.tiles .tile-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:rgba(216,182,106,.10);color:var(--gold)}
+.tiles .tile-icon .ui-icon-svg{width:24px;height:24px}
+.feature-list .feature-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:rgba(216,182,106,.10);color:var(--gold)}
+.feature-list .feature-icon .ui-icon-svg{width:23px;height:23px}
+.saved-icon{display:grid;place-items:center;color:var(--gold)}
+.saved-icon .ui-icon-svg{width:20px;height:20px}
+:root[data-theme="light"] .tiles .tile-icon,:root[data-theme="light"] .feature-list .feature-icon{background:#edf4ed;color:#176044}
