@@ -25,7 +25,34 @@ function hijriView(){
  const now=new Date(),fmt=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}),monthName=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',{month:'long',year:'numeric'}).format(now);
  const year=now.getFullYear(),month=now.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),cells=Array.from({length:Math.ceil((offset+days)/7)*7},(_,i)=>{const n=i-offset+1;if(n<1||n>days)return '<span class="hijri-day empty"></span>';const d=new Date(year,month,n),h=Number(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'}).format(d)),weekday=d.getDay(),fast=weekday===1||weekday===4||[13,14,15].includes(h);return '<span class="hijri-day '+(fast?'fast-day':'')+'"><b>'+n+'</b><small>'+h+'</small></span>';}).join('');
  const reminders=read('quran-hijri-reminders',{fast:false,events:false});
- return '<section class="panel tool ibadah-feature-panel"><label>KALENDER ISLAM</label><h2>Kalender Hijriah</h2><div class="hijri-today"><strong>'+esc(fmt.format(now))+'</strong><small>Tanggal Hijriah hari ini · '+esc(now.toLocaleDateString('id-ID',{dateStyle:'full'}))+'</small></div><div class="hijri-calendar"><h3>'+esc(now.toLocaleDateString('id-ID',{month:'long',year:'numeric'}))+'</h3><div class="hijri-week">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<b>'+x+'</b>').join('')+'</div><div class="hijri-days">'+cells+'</div><small class="feature-source">Angka kecil menunjukkan tanggal Hijriah (kalender Umm al-Qura perangkat).</small></div><div class="hijri-legend"><span>● Puasa Senin-Kamis</span><span>● Ayyamul Bidh (13–15)</span></div><div class="tracker-checks"><label class="tracker-check"><input type="checkbox" data-hijri-reminder="fast" '+(reminders.fast?'checked':'')+'> <span>Pengingat puasa sunnah H-1</span></label><label class="tracker-check"><input type="checkbox" data-hijri-reminder="events" '+(reminders.events?'checked':'')+'> <span>Pengingat hari besar Islam H-1</span></label></div><p class="feature-note">Kalender memakai perhitungan Umm al-Qura dari perangkat; tanggal dapat berbeda dengan keputusan rukyat/otoritas Indonesia. Pengingat otomatis H-1 belum dijadwalkan; izin notifikasi saja belum menjamin notifikasi terkirim.</p><button class="gold-button" data-feature-action="hijri-notify">Aktifkan izin notifikasi</button></section>';
+ return '<section class="panel tool ibadah-feature-panel"><label>KALENDER ISLAM</label><h2>Kalender Hijriah</h2><div class="hijri-today"><strong>'+esc(fmt.format(now))+'</strong><small>Tanggal Hijriah hari ini · '+esc(now.toLocaleDateString('id-ID',{dateStyle:'full'}))+'</small></div><div class="hijri-calendar"><h3>'+esc(now.toLocaleDateString('id-ID',{month:'long',year:'numeric'}))+'</h3><div class="hijri-week">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<b>'+x+'</b>').join('')+'</div><div class="hijri-days">'+cells+'</div><small class="feature-source">Angka kecil menunjukkan tanggal Hijriah (kalender Umm al-Qura perangkat).</small></div><div class="hijri-legend"><span>● Puasa Senin-Kamis</span><span>● Ayyamul Bidh (13–15)</span></div><div class="tracker-checks"><label class="tracker-check"><input type="checkbox" data-hijri-reminder="fast" '+(reminders.fast?'checked':'')+'> <span>Pengingat puasa sunnah H-1</span></label><label class="tracker-check"><input type="checkbox" data-hijri-reminder="events" '+(reminders.events?'checked':'')+'> <span>Pengingat hari besar Islam H-1</span></label></div><p class="feature-note">Kalender memakai perhitungan Umm al-Qura dari perangkat; tanggal dapat berbeda dengan keputusan rukyat/otoritas Indonesia. Pengingat H-1 dijadwalkan di Android untuk 120 hari ke depan dan dipulihkan setelah perangkat dinyalakan ulang.</p><button class="gold-button" data-feature-action="hijri-notify">Aktifkan & jadwalkan pengingat</button></section>';
+}
+async function scheduleHijriReminders(reminders){
+ const plugin=window.Capacitor?.Plugins?.PrayerReminder;
+ if(!plugin)throw new Error('Fitur pengingat Android belum tersedia pada build ini.');
+ const enabled=!!(reminders.fast||reminders.events),events=[],seen=new Set(),now=new Date();
+ const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});
+ const hijriEvents={'1-1':'Tahun Baru Hijriah','12-3':'Maulid Nabi','1-9':'Awal Ramadan','1-10':'Idulfitri','10-12':'Iduladha'};
+ if(enabled){
+  for(let offset=1;offset<=120;offset++){
+   const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+   const parts=fmt.formatToParts(date),day=Number(parts.find(x=>x.type==='day')?.value),month=Number(parts.find(x=>x.type==='month')?.value);
+   const weekday=date.getDay(),isAyyamulBidh=[13,14,15].includes(day),isMondayThursday=weekday===1||weekday===4;
+   const holiday=hijriEvents[month+'-'+day];
+   const isFast=reminders.fast&&(isAyyamulBidh||isMondayThursday);
+   const isHoliday=reminders.events&&!!holiday;
+   if(!isFast&&!isHoliday)continue;
+   const key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+   if(seen.has(key))continue;seen.add(key);
+   const reminderAt=new Date(date.getFullYear(),date.getMonth(),date.getDate()-1,8,0,0,0);
+   if(reminderAt.getTime()<=Date.now())continue;
+   let message=isHoliday?'Besok '+holiday+'.':(isAyyamulBidh?'Besok puasa Ayyamul Bidh (tanggal 13–15 Hijriah).':'Besok puasa sunnah '+(weekday===1?'Senin':'Kamis')+'.');
+   if(isFast&&isHoliday)message+=' Bertepatan dengan '+holiday+'.';
+   events.push({id:'islamic-'+key,name:'Puasa sunnah',title:isHoliday?'Pengingat Hari Besar Islam':'Pengingat Puasa Sunnah',message,at:reminderAt.getTime(),sound:'silent',group:'islamic',enabled:true});
+  }
+ }
+ const result=await plugin.schedule({events,groups:['islamic']});
+ return {...result,count:events.length};
 }
 function zakatView(){
  const v=read('quran-zakat-input',{gold:1500000,income:0,savings:0,goldGram:0,fitrah:1,people:1,haul:false});
@@ -75,7 +102,7 @@ export async function handleIbadahFeatureClick(button,toast){
  if(action==='adhkar-reset'){adhkarState.count=0;const count=document.getElementById('adhkar-count');if(count)count.textContent='0';return true;}
  if(action==='tracker-save'){const key=todayKey(),data=read('quran-mutabaah',{}),old=data[key]||{};old.prayers=[...document.querySelectorAll('[data-tracker-check="prayer"]:checked')].map(x=>x.value);old.sunnah=[...document.querySelectorAll('[data-tracker-check="sunnah"]:checked')].map(x=>x.value);old.pages=Math.max(0,Number(document.getElementById('tracker-pages')?.value)||0);data[key]=old;data.totalJuz=Math.min(30,Math.max(0,Number(document.getElementById('tracker-total')?.value)||0));write('quran-mutabaah',data);toast('Mutaba’ah hari ini disimpan.');return true;}
  if(action==='zakat-calc'){const data={gold:Number(document.getElementById('z-gold').value)||0,income:Number(document.getElementById('z-income').value)||0,savings:Number(document.getElementById('z-savings').value)||0,goldGram:Number(document.getElementById('z-grams').value)||0,fitrah:Number(document.getElementById('z-fitrah').value)||0,people:Number(document.getElementById('z-people').value)||1,haul:!!document.getElementById('z-haul').checked};write('quran-zakat-input',data);calcZakat();return true;}
- if(action==='hijri-notify'){if(!('Notification'in window)){toast('Notifikasi tidak didukung browser ini.');return true;}const permission=await Notification.requestPermission();toast(permission==='granted'?'Izin notifikasi aktif. Penjadwalan H-1 memerlukan dukungan lanjutan.':'Izin notifikasi tidak diberikan.');return true;}
+ if(action==='hijri-notify'){try{const plugin=window.Capacitor?.Plugins?.PrayerReminder;if(!plugin)throw new Error('Plugin notifikasi Android belum tersedia.');await plugin.requestNotificationPermission();const reminders=read('quran-hijri-reminders',{fast:false,events:false});const result=await scheduleHijriReminders(reminders);toast('Pengingat H-1 dijadwalkan: '+result.count+' tanggal.');}catch(error){toast(error?.message||'Pengingat belum dapat dijadwalkan.');}return true;}
  if(action==='inspire-preview'){updateInspirePreview();return true;}
  if(action==='inspire-share'){updateInspirePreview();try{await shareInspiration();}catch(error){if(error?.name!=='AbortError')toast('Kartu belum dapat dibagikan pada perangkat ini.');}return true;}
  return true;
@@ -84,9 +111,9 @@ export function handleIbadahFeatureInput(event){
  if(event.target.id==='inspire-text'||event.target.id==='inspire-source')updateInspirePreview();
  if(event.target.id==='z-gold'||event.target.id==='z-income'||event.target.id==='z-savings'||event.target.id==='z-grams'||event.target.id==='z-fitrah'||event.target.id==='z-people'||event.target.id==='z-haul')calcZakat();
 }
-export function handleIbadahFeatureChange(event){
+export async function handleIbadahFeatureChange(event){
  if(event.target.matches('[data-tracker-check]'))return;
- if(event.target.dataset.hijriReminder){const data=read('quran-hijri-reminders',{fast:false,events:false});data[event.target.dataset.hijriReminder]=event.target.checked;write('quran-hijri-reminders',data);if(event.target.checked&&'Notification'in window&&Notification.permission!=='granted')Notification.requestPermission();return;}
+ if(event.target.dataset.hijriReminder){const data=read('quran-hijri-reminders',{fast:false,events:false});data[event.target.dataset.hijriReminder]=event.target.checked;write('quran-hijri-reminders',data);try{const plugin=window.Capacitor?.Plugins?.PrayerReminder;if(plugin){if(event.target.checked)await plugin.requestNotificationPermission();await scheduleHijriReminders(data);}}catch(error){console.warn('Pengingat Hijriah:',error);}return;}
  if(event.target.id==='tracker-total'||event.target.id==='tracker-pages')return;
  handleIbadahFeatureInput(event);
 }
