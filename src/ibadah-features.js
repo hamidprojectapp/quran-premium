@@ -39,7 +39,10 @@ function adhkarView(){
 function trackerView(){
  const legacy=read('quran-mutabaah',{}),key=todayKey(),old=legacy[key]||{};
  const saved=read('quran-tracker-v2',null)||{};
- const goal={targetDays:60,totalVerses:6236,currentVerse:810,currentJuz:4,currentPage:79,dailyTarget:104,streakDays:7,...(saved.goal||{})};
+ const goal={targetDays:60,totalVerses:6236,currentVerse:0,currentJuz:1,currentPage:1,dailyTarget:104,streakDays:7,...(saved.goal||{})};
+ const historicalAyahs=[...new Set(Object.values(saved.days||{}).flatMap(d=>Array.isArray(d?.readAyahs)?d.readAyahs:[]).map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=6236))];
+ goal.khatamReadAyahs=Array.isArray(goal.khatamReadAyahs)?[...new Set(goal.khatamReadAyahs.map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=6236))]:historicalAyahs;
+ goal.currentVerse=goal.khatamReadAyahs.length;
  const initialItems={fajr:true,dhuhr:true,asr:false,maghrib:false,isha:false,tahajud:true,dhuha:false,dzikir_morning:true,dzikir_evening:false,sadaqah:false,fasting_sunnah:false};if(Array.isArray(old.prayers))Object.entries({fajr:'Subuh',dhuhr:'Zuhur',asr:'Ashar',maghrib:'Magrib',isha:'Isya'}).forEach(([id,label])=>initialItems[id]=old.prayers.includes(label));if(Array.isArray(old.sunnah))Object.entries({dhuha:'Dhuha',tahajud:'Tahajud'}).forEach(([id,label])=>initialItems[id]=old.sunnah.includes(label));const day={items:initialItems,completedVerses:old.pages?old.pages*7:52,...(saved.days?.[key]||{})};
  const prayerItems=[{id:'fajr',label:'Subuh'},{id:'dhuhr',label:'Zuhur'},{id:'asr',label:'Asar'},{id:'maghrib',label:'Magrib'},{id:'isha',label:'Isya'}];
  const habitItems=[{id:'tahajud',category:'prayer',label:'Salat Tahajud'},{id:'dhuha',category:'prayer',label:'Salat Dhuha'},{id:'dzikir_morning',category:'dzikir',label:'Dzikir Pagi (Al-Ma’tsurat)'},{id:'dzikir_evening',category:'dzikir',label:'Dzikir Petang (Al-Ma’tsurat)'},{id:'sadaqah',category:'charity',label:'Sedekah Harian'},{id:'fasting_sunnah',category:'fasting',label:'Puasa Sunnah'}];
@@ -181,7 +184,7 @@ export async function handleIbadahFeatureClick(button,toast){
  if(action==='tracker-reset-goal'){
   if(!window.confirm('Reset Target Khatam ke 0? Riwayat ayat yang pernah ditandai dan checklist ibadah harian tetap disimpan.'))return true;
   const state=read('quran-tracker-v2',null)||{goal:{targetDays:60,totalVerses:6236,dailyTarget:104,streakDays:7},days:{}};
-  state.goal={...state.goal,currentVerse:0,currentJuz:1,currentPage:1};
+  state.goal={...state.goal,khatamReadAyahs:[],currentVerse:0,currentJuz:1,currentPage:1};
   write('quran-tracker-v2',state);
   const legacy=read('quran-mutabaah',{});legacy.totalJuz=0;write('quran-mutabaah',legacy);
   const view=button.closest('.tracker-v2');if(view)view.outerHTML=trackerView();
