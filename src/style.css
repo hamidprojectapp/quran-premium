@@ -427,3 +427,22 @@
 :root[data-theme="light"] .dashboard-info-strip{background:#fffefa;color:#183b30;border-color:#c4a76c}
 :root[data-theme="light"] .dashboard-last,:root[data-theme="light"] .dashboard-tiles button{background:linear-gradient(145deg,#fffefa,#f0eee4);border-color:#c4a76c;color:#183b30}
 :root[data-theme="light"] .dashboard-last small,:root[data-theme="light"] .dashboard-tiles small{color:#64776d}
+
+/* Requested dashboard alignment and Al-Ma'tsurat tabs */
+.dashboard-welcome{text-align:left}
+.dashboard-verse>label{text-align:center;width:100%;font-weight:700}
+.matsurat-version{display:flex;gap:8px;padding:5px;border:1px solid #d8b66a55;border-radius:28px;margin:16px 0 10px}
+.matsurat-version button{flex:1;min-width:0;padding:11px 8px;border:0;border-radius:24px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.matsurat-version button.active{background:linear-gradient(110deg,#c9a75f,#ead18b);color:#18372c;box-shadow:0 2px 8px #0002}
+.matsurat-period{display:flex;gap:8px;margin:10px 0 16px}
+.matsurat-period button{flex:1;border:1px solid #d8b66a55;border-radius:22px;padding:9px;background:#ffffff08;color:var(--muted)}
+.matsurat-period button.active{background:#d8b66a;color:#18372c;border-color:#d8b66a}
+.matsurat-card{padding:16px;border-radius:18px;background:linear-gradient(145deg,#173d33,#102d26);border:1px solid #d8b66a55}
+.matsurat-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#e2c47d}
+.matsurat-card-head button{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff12;color:#e2c47d;font-size:24px}
+.matsurat-card h3{text-align:center;font-size:16px;margin:8px 0 16px}
+.matsurat-card .matsurat-arabic{font-size:29px;line-height:2.05;text-align:center;color:#e5cb8b;margin:18px 0}
+.matsurat-card .matsurat-latin,.matsurat-card .matsurat-translation{text-align:center;line-height:1.65}
+.matsurat-card .matsurat-reference{display:block;text-align:center;color:var(--muted);margin:12px 0}
+.matsurat-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px}
+:root[data-theme="light"] .matsurat-card{background:#f8f7ef;border-color:#c4a76c}
