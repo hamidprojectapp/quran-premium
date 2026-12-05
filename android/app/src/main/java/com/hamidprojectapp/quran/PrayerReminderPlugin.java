@@ -52,6 +52,8 @@ public class PrayerReminderPlugin extends Plugin {
             String old = context.getSharedPreferences("prayer_reminders", Context.MODE_PRIVATE).getString("events", "[]");
             JSONArray previous = new JSONArray(old);
             java.util.HashSet<String> incomingGroups = new java.util.HashSet<>();
+            JSONArray groups = call.getArray("groups");
+            if (groups != null) { for (int i = 0; i < groups.length(); i++) incomingGroups.add(groups.getString(i)); }
             for (int i = 0; i < events.length(); i++) incomingGroups.add(events.getJSONObject(i).optString("group", "prayer"));
             JSONArray future = new JSONArray();
             long now = System.currentTimeMillis();
