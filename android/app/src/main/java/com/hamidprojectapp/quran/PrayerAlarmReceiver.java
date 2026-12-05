@@ -31,6 +31,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         intent.putExtra("eventId", id);
         intent.putExtra("name", event.optString("name", "Sholat"));
         intent.putExtra("sound", event.optString("sound", "short"));
+        intent.putExtra("title", event.optString("title", "Waktu sholat " + event.optString("name", "Sholat")));
+        intent.putExtra("message", event.optString("message", ""));
         PendingIntent operation = PendingIntent.getBroadcast(context, requestCode(id), intent,
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -68,6 +70,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         String id = intent.getStringExtra("eventId");
         String name = intent.getStringExtra("name");
         String sound = intent.getStringExtra("sound");
+        String title = intent.getStringExtra("title");
+        String message = intent.getStringExtra("message");
         if (name == null) name = "Waktu sholat";
         if (sound == null) sound = "short";
         String channelId = "quran_prayer_" + sound;
@@ -78,8 +82,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
             .setSmallIcon(context.getApplicationInfo().icon)
-            .setContentTitle("Waktu sholat " + name)
-            .setContentText(("adhan".equals(sound) || "fajr".equals(sound)) ? "Saatnya menunaikan sholat." : "Pengingat waktu sholat.")
+            .setContentTitle(title == null || title.isEmpty() ? "Waktu sholat " + name : title)
+            .setContentText(message == null || message.isEmpty() ? (("adhan".equals(sound) || "fajr".equals(sound)) ? "Saatnya menunaikan sholat." : "Pengingat waktu sholat.") : message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_ALARM);
