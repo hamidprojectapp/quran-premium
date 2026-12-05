@@ -3,7 +3,7 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import {dailyDuas} from './data/daily-duas.js';
-import {renderIbadahFeature,handleIbadahFeatureClick,handleIbadahFeatureInput,handleIbadahFeatureChange,shareQuote} from './ibadah-features.js';
+import {renderIbadahFeature,handleIbadahFeatureClick,handleIbadahFeatureInput,handleIbadahFeatureChange} from './ibadah-features.js';
 import {getSurahs,getSurah,getAyah,getJuz,getJuzAudio,getSurahAudio,searchAyahs,getSurahWordTranslations} from './services/quran-api.js';
 const app=document.querySelector('#app');
 const S={page:'home',surahs:[],surah:null,detailType:'surah',detailName:'',search:'',searchAyahQuery:'',searchResults:[],searchLoading:false,bookmarks:JSON.parse(localStorage.getItem('quran-bookmarks')||'[]'),last:JSON.parse(localStorage.getItem('quran-last-read')||'null'),loading:false,reciter:localStorage.getItem('quran-reciter')||'ar.alafasy',arabicSize:localStorage.getItem('quran-arabic-size')||'30',translationSize:localStorage.getItem('quran-translation-size')||'13',lineSpacing:localStorage.getItem('quran-line-spacing')||'2.0',theme:localStorage.getItem('quran-theme')||'dark',wordTranslations:{},showWordTranslation:false,quranList:'surah',detailReturnPage:'quran',ibadahTool:null,previousIbadahTool:null,dailyVerse:null,dailyVerseDay:'',dailyVerseLoading:false,dailyVerseError:false};
