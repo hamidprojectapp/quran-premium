@@ -89,10 +89,10 @@ async function loadGoldPrice(toast){
  }catch(error){if(status)status.textContent='Harga otomatis gagal diambil. Masukkan harga emas secara manual; kalkulator tetap dapat digunakan.';toast(error?.message||'Harga emas tidak tersedia.');}
 }
 function calcZakat(){
- const n=id=>Math.max(0,Number(document.getElementById(id)?.value)||0),gold=n('z-gold'),nisab=gold*85,income=n('z-income')*12,savings=n('z-savings')+n('z-grams')*gold,fitrah=n('z-fitrah')*n('z-people'),haul=!!document.getElementById('z-haul')?.checked;
- const incomeDue=income>=nisab?income*.025:0,savingsDue=haul&&savings>=nisab?savings*.025:0;
- const rupiah=x=>'Rp '+Math.round(x).toLocaleString('id-ID');
- const box=document.getElementById('zakat-results');if(box)box.innerHTML='<div><span>Nisab 85 gram emas</span><b>'+rupiah(nisab)+'</b></div><div><span>Zakat penghasilan (estimasi tahunan)</span><b>'+rupiah(incomeDue)+'</b><small>'+(income>=nisab?'Mencapai nisab':'Belum mencapai nisab')+'</small></div><div><span>Zakat tabungan dan emas</span><b>'+rupiah(savingsDue)+'</b><small>'+(!haul?'Belum dihitung karena haul belum dikonfirmasi':savings>=nisab?'Mencapai nisab':'Belum mencapai nisab')+'</small></div><div><span>Zakat fitrah</span><b>'+rupiah(fitrah)+'</b><small>Nominal masukan × jumlah jiwa</small></div>';
+ const n=id=>Math.max(0,Number(document.getElementById(id)?.value)||0),gold=n('z-gold'),nisab=gold*85,income=n('z-income')*12,savings=n('z-savings')+n('z-grams')*gold,fitrah=n('z-fitrah')*n('z-people'),haul=!!document.getElementById('z-haul')?.checked,hasPrice=gold>0;
+ const incomeDue=hasPrice&&income>=nisab?income*.025:0,savingsDue=hasPrice&&haul&&savings>=nisab?savings*.025:0;
+ const rupiah=x=>'Rp '+Math.round(x).toLocaleString('id-ID'),priceNote=hasPrice?'Mencapai nisab':'Nisab belum dapat diperiksa: masukkan harga emas';
+ const box=document.getElementById('zakat-results');if(box)box.innerHTML='<div><span>Nisab 85 gram emas</span><b>'+(hasPrice?rupiah(nisab):'Belum tersedia')+'</b></div><div><span>Zakat penghasilan (estimasi tahunan)</span><b>'+rupiah(incomeDue)+'</b><small>'+(hasPrice?(income>=nisab?'Mencapai nisab':'Belum mencapai nisab'):priceNote)+'</small></div><div><span>Zakat tabungan dan emas</span><b>'+rupiah(savingsDue)+'</b><small>'+(!hasPrice?priceNote:!haul?'Belum dihitung karena haul belum dikonfirmasi':savings>=nisab?'Mencapai nisab':'Belum mencapai nisab')+'</small></div><div><span>Zakat fitrah</span><b>'+rupiah(fitrah)+'</b><small>Nominal masukan × jumlah jiwa</small></div>';
 }
 function updateInspirePreview(){
  const text=document.getElementById('inspire-text')?.value.trim()||'',source=document.getElementById('inspire-source')?.value.trim()||'';
