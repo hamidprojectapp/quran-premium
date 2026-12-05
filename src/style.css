@@ -394,3 +394,5 @@
 :root[data-theme="light"] .tracker-khatam-card{background:linear-gradient(135deg,#edf4ed,#fffefa);border-color:#d9dfd7}
 :root[data-theme="light"] .tracker-daily-target{background:#fffefa;border-color:#e5dfcf}
 @media(max-width:360px){.tracker-khatam-top{align-items:flex-start;flex-direction:column}.tracker-khatam-top>span{text-align:left}.tracker-v2 .tracker-checks{grid-template-columns:1fr}}
+
+.tracker-auto-position{display:grid;gap:5px;padding:13px 15px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.tracker-auto-position span{font-weight:700}.tracker-auto-position small,.tracker-auto-daily{color:var(--muted);font-size:.85rem}
