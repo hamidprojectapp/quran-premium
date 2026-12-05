@@ -239,7 +239,7 @@ async function initializePrayerExperience(){try{const cached=localStorage.getIte
 function tool(name){
  S.previousIbadahTool=S.ibadahTool;S.ibadahTool=name;S.page='ibadah-feature';render();
  const box=document.querySelector('#tool');if(!box)return;
- if(['adhkar','matsurat','hijri','zakat','inspiration'].includes(name)){box.innerHTML=renderIbadahFeature(name);box.insertAdjacentHTML('afterbegin','<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>');return;}
+ if(['adhkar','matsurat','hijri','zakat','inspiration'].includes(name)){box.innerHTML=renderIbadahFeature(name);return;}
  if(name==='tasbih')box.innerHTML='<div class="panel tool"><label>DZIKIR HARIAN</label><h2>Tasbih Digital</h2><div class="count" id="count">'+tasbih+'</div><p>Subhanallah · Alhamdulillah · Allahu Akbar</p><button class="gold-button" id="tap">TAP UNTUK BERDZIKIR</button><button class="reset" id="reset">Atur ulang</button></div>';
  if(name==='duas')box.innerHTML='<div class="panel tool"><label>DOA HARIAN</label><h2>25 Doa Harian</h2><p>Kumpulan doa sehari-hari beserta bacaan Arab, latin, arti, dan sumber.</p>'+renderDuaList()+'</div>';
  if(name==='asma'){
@@ -251,7 +251,7 @@ function tool(name){
  if(name==='prayer'){box.innerHTML=prayerMarkup();if(prayerSchedule)renderPrayerSchedule();else if(prayerLocation)fetchPrayerSchedule(prayerLocation,{silent:true}).catch(error=>console.warn('Jadwal sholat:',error));}
  if(name==='prayer-settings')box.innerHTML=prayerSettingsMarkup();
  if(name==='qibla')box.innerHTML='<div class="panel tool qibla-panel"><label>ARAH KIBLAT</label><h2>Kompas Kiblat</h2><p>Arah Ka’bah berdasarkan lokasi dan sensor kompas perangkat.</p><div class="qibla-compass"><div class="qibla-ring" id="qibla-ring"><span class="north">U</span><span class="east">T</span><span class="south">S</span><span class="west">B</span></div><div class="qibla-needle" id="qibla-needle"><span></span></div><div class="qibla-center">۞</div></div><div class="qibla-degree" id="qibla-degree">--°</div><div class="qibla-direction" id="qibla-direction">Arah kiblat belum dihitung</div><button class="gold-button" id="locate">Aktifkan kompas & lokasi</button><div class="qibla-status" id="result">Pastikan GPS aktif dan jauhkan ponsel dari benda bermagnet.</div></div>';
- box.insertAdjacentHTML('afterbegin','<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>');
+ 
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
