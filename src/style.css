@@ -259,3 +259,70 @@
 .saved-icon{display:grid;place-items:center;color:var(--gold)}
 .saved-icon .ui-icon-svg{width:20px;height:20px}
 :root[data-theme="light"] .tiles .tile-icon,:root[data-theme="light"] .feature-list .feature-icon{background:#edf4ed;color:#176044}
+
+
+/* Ruang Ibadah: five feature modules */
+.ibadah-feature-panel{margin-top:0}
+.ibadah-feature-panel h2{margin:7px 0 8px}
+.ibadah-feature-panel>p{line-height:1.7}
+.adhkar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0}
+.adhkar-nav button,.reset{border:1px solid rgba(216,182,106,.35);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.035);color:var(--gold);font-size:11px}
+.adhkar-nav span{font-size:11px;color:var(--muted)}
+.adhkar-card{padding:17px;border:1px solid rgba(216,182,106,.3);border-radius:17px;background:linear-gradient(145deg,#123b30,#0b2922)}
+.adhkar-card>small:first-child{color:var(--gold);font-size:10px}
+.adhkar-arabic{font-size:25px;line-height:2.1;text-align:right;direction:rtl;color:#f5edda;margin:18px 0}
+.adhkar-latin{color:#e5c77e;font-size:12px;line-height:1.8;font-style:italic}
+.adhkar-card>p:not(.adhkar-latin){font-size:12px;line-height:1.8;color:#d4e0d8}
+.feature-source{display:block;color:var(--gold);font-size:9px;line-height:1.6;margin:10px 0}
+.adhkar-counter{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:20px 0 12px;color:var(--gold)}
+.adhkar-counter strong{font-size:38px;font-variant-numeric:tabular-nums}
+.adhkar-counter span{font-size:13px;color:var(--muted)}
+.adhkar-card .gold-button,.ibadah-feature-panel>.gold-button{width:100%;margin-top:8px}
+.adhkar-card .reset{width:100%;margin-top:8px}
+.feature-note{font-size:10px!important;line-height:1.7!important;color:var(--muted)!important;margin-top:14px}
+.tracker-progress{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 13px;padding:16px;margin:16px 0;border:1px solid rgba(216,182,106,.3);border-radius:16px;background:linear-gradient(135deg,#123b30,#0b2922)}
+.tracker-progress>div:first-child{grid-row:span 2;display:grid;justify-items:center}
+.tracker-progress strong{font-size:29px;color:var(--gold)}
+.tracker-progress small,.tracker-progress>b{font-size:10px;color:var(--muted)}
+.tracker-bar{height:9px;border-radius:20px;background:#ffffff20;overflow:hidden}
+.tracker-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#b18b43,#f0d68c)}
+.tracker-streak{display:flex;align-items:center;justify-content:space-between;padding:12px;margin:13px 0;border-radius:13px;background:rgba(216,182,106,.09)}
+.tracker-streak b{color:var(--gold);font-size:14px}
+.tracker-streak small{color:var(--muted);font-size:10px}
+.ibadah-feature-panel h3{font-size:13px;margin:19px 0 10px}
+.tracker-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tracker-check{display:flex;align-items:center;gap:9px;min-width:0;padding:11px;border:1px solid rgba(216,182,106,.2);border-radius:11px;background:rgba(255,255,255,.035);font-size:11px;color:inherit}
+.tracker-check input{accent-color:#c7a45b;width:17px;height:17px;flex:0 0 auto}
+.tracker-field{display:grid;gap:7px;margin:14px 0;color:var(--muted);font-size:10px}
+.tracker-field input,.tracker-field textarea,.zakat-form input{width:100%;min-width:0;padding:12px;border:1px solid rgba(216,182,106,.3);border-radius:11px;background:#102e27;color:#fff;font:inherit;font-size:12px;outline:none}
+.tracker-field input:focus,.tracker-field textarea:focus,.zakat-form input:focus{border-color:var(--gold)}
+.hijri-today{display:grid;gap:7px;padding:17px;margin:14px 0;border:1px solid rgba(216,182,106,.35);border-radius:15px;background:linear-gradient(135deg,#123b30,#0b2922)}
+.hijri-today strong{color:var(--gold);font-size:20px}
+.hijri-today small{color:var(--muted);font-size:10px}
+.hijri-calendar{padding:13px;border:1px solid rgba(216,182,106,.22);border-radius:15px}
+.hijri-calendar h3{text-align:center;margin:5px 0 14px}
+.hijri-week,.hijri-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.hijri-week b{font-size:9px;color:var(--gold);padding:6px 0}
+.hijri-day{min-height:46px;display:grid;align-content:center;gap:3px;border-radius:9px;background:rgba(255,255,255,.035)}
+.hijri-day b{font-size:11px}
+.hijri-day small{font-size:8px;color:var(--muted)}
+.hijri-day.fast-day{background:rgba(216,182,106,.17);outline:1px solid rgba(216,182,106,.35)}
+.hijri-day.fast-day small{color:var(--gold)}
+.hijri-legend{display:grid;gap:7px;margin:12px 0;color:var(--gold);font-size:9px}
+.hijri-legend span:first-child{color:#d5c69e}
+.zakat-form{display:grid;gap:11px;margin:15px 0}
+.zakat-form>label:not(.tracker-check){display:grid;gap:6px;color:var(--muted);font-size:10px}
+.zakat-results{display:grid;gap:8px;margin:15px 0}
+.zakat-results>div{display:grid;grid-template-columns:1fr auto;gap:4px;padding:12px;border:1px solid rgba(216,182,106,.22);border-radius:11px}
+.zakat-results span{font-size:10px;color:var(--muted)}
+.zakat-results b{font-size:12px;color:var(--gold);text-align:right}
+.zakat-results small{grid-column:1/-1;font-size:9px;color:var(--muted)}
+.inspire-preview{min-height:250px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px;padding:25px 18px;margin:15px 0;border:1px solid #d8b66a;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#174b3c,#071f19);color:#f6f1df;text-align:center;box-shadow:inset 0 0 35px #0004}
+.inspire-preview>span,.inspire-preview>small{color:#e4c477;font-size:10px;letter-spacing:1.5px;font-weight:800}
+.inspire-preview>p{font-family:serif;font-size:19px;line-height:1.8;overflow-wrap:anywhere}
+:root[data-theme="light"] .adhkar-card,:root[data-theme="light"] .tracker-progress,:root[data-theme="light"] .hijri-today{background:linear-gradient(145deg,#edf4ed,#fffefa)}
+:root[data-theme="light"] .adhkar-arabic{color:#174b39}
+:root[data-theme="light"] .adhkar-card>p:not(.adhkar-latin){color:#455b50}
+:root[data-theme="light"] .tracker-check{background:#fffefa;border-color:#e5dfcf}
+:root[data-theme="light"] .tracker-field input,:root[data-theme="light"] .tracker-field textarea,:root[data-theme="light"] .zakat-form input{background:#fffefa;color:#183b30;border-color:#d9dfd7}
+:root[data-theme="light"] .hijri-day{background:#f4f5ef}
