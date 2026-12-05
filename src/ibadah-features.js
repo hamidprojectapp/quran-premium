@@ -82,7 +82,7 @@ function zakatView(){
  return '<section class="panel tool ibadah-feature-panel"><label>PERHITUNGAN ZAKAT</label><h2>Kalkulator Zakat</h2><p>Hitung estimasi kewajiban berdasarkan nisab emas 85 gram dan ketentuan yang dipilih.</p><div class="zakat-gold-reference"><label>Harga emas 24K per gram (Rp)<input type="number" min="0" id="z-gold" value="'+v.gold+'"></label><small id="gold-price-status" class="feature-source">Harga spot emas dapat diperbarui dari sumber online atau dimasukkan manual.</small><button type="button" class="reset" data-feature-action="zakat-price">Ambil harga emas terkini</button></div><div class="zakat-tabs"><button type="button" class="active" data-zakat-tab="income">Penghasilan</button><button type="button" data-zakat-tab="savings">Tabungan / Emas</button><button type="button" data-zakat-tab="fitrah">Fitrah</button></div><div class="zakat-tab-panel" data-zakat-panel="income"><h3>Zakat Penghasilan</h3><label class="tracker-field">Penghasilan per bulan (Rp)<input type="number" min="0" id="z-income" value="'+v.income+'"></label><p class="feature-note">Estimasi 2,5% dari penghasilan tahunan apabila mencapai nisab tahunan. Metode perhitungan dapat berbeda menurut fatwa/amil setempat.</p></div><div class="zakat-tab-panel" data-zakat-panel="savings" hidden><h3>Zakat Tabungan dan Emas</h3><label class="tracker-field">Tabungan / harta simpanan (Rp)<input type="number" min="0" id="z-savings" value="'+v.savings+'"></label><label class="tracker-field">Emas yang dimiliki (gram)<input type="number" min="0" step=".01" id="z-grams" value="'+v.goldGram+'"></label><label class="tracker-check"><input type="checkbox" id="z-haul" '+(v.haul?'checked':'')+'><span>Harta telah dimiliki selama 1 tahun Hijriah (haul)</span></label><p class="feature-note">Estimasi zakat 2,5% apabila nilai harta mencapai nisab dan telah memenuhi haul.</p></div><div class="zakat-tab-panel" data-zakat-panel="fitrah" hidden><h3>Zakat Fitrah</h3><label class="tracker-field">Besaran zakat fitrah per orang (Rp)<input type="number" min="0" id="z-fitrah" value="'+v.fitrah+'"></label><label class="tracker-field">Jumlah jiwa<input type="number" min="1" id="z-people" value="'+v.people+'"></label><p class="feature-note">Masukkan besaran resmi yang berlaku di wilayahmu. Zakat fitrah tidak dihitung menggunakan nisab emas.</p></div><div id="zakat-results" class="zakat-results"></div><p class="feature-note">Hasil merupakan estimasi edukatif, bukan penetapan hukum atau pengganti konsultasi dengan amil zakat. Harga spot emas dunia bukan harga jual emas Antam/toko.</p><button class="gold-button" data-feature-action="zakat-calc">Hitung zakat</button></section>';
 }
 function inspirationView(){
- return '<section class="panel tool ibadah-feature-panel"><label>KARTU ISLAMI</label><h2>Inspirasi Ayat</h2><p>Buat kartu kutipan yang bisa dibagikan.</p><label class="tracker-field">Teks ayat atau doa<textarea id="inspire-text" rows="4" placeholder="Tuliskan kutipan ayat atau doa..."></textarea></label><label class="tracker-field">Sumber / referensi<input id="inspire-source" placeholder="Contoh: QS. Al-Insyirah: 5–6"></label><div class="inspire-preview" id="inspire-preview"><span>۞ QURAN PREMIUM</span><p>“Ayat dan doa pilihanmu akan tampil di sini.”</p><small>QURAN PREMIUM</small></div><button class="gold-button" data-feature-action="inspire-preview">Buat kartu</button><button class="reset" data-feature-action="inspire-share">Bagikan kartu</button><p class="feature-note">Gunakan kutipan dan referensi yang sudah diperiksa sebelum membagikannya.</p></section>';
+ return '<section class="panel tool ibadah-feature-panel"><label>KARTU ISLAMI</label><h2>Inspirasi Ayat</h2><p>Buat gambar kartu ayat atau doa untuk disimpan dan dibagikan.</p><label class="tracker-field">Teks ayat atau doa<textarea id="inspire-text" rows="4" placeholder="Tuliskan kutipan ayat atau doa..."></textarea></label><label class="tracker-field">Sumber / referensi<input id="inspire-source" placeholder="Contoh: QS. Al-Insyirah: 5–6"></label><div class="inspire-preview" id="inspire-preview"><span>۞ QURAN PREMIUM</span><p>Pratinjau kartu akan tampil setelah tombol Buat kartu ditekan.</p><small>QURAN PREMIUM</small></div><button class="gold-button" data-feature-action="inspire-preview">Buat kartu</button><button class="gold-button inspire-secondary" data-feature-action="inspire-save">Simpan kartu PNG</button><button class="reset" data-feature-action="inspire-share">Bagikan kartu</button><small id="inspire-status" class="feature-source" aria-live="polite"></small><p class="feature-note">Periksa kembali teks dan referensi ayat sebelum menyimpan atau membagikannya.</p></section>';
 }
 export function renderIbadahFeature(name){
  if(name==='adhkar')return adhkarView(); if(name==='matsurat')return matsuratView(); if(name==='tracker')return trackerView(); if(name==='hijri')return hijriView(); if(name==='zakat')return zakatView(); if(name==='inspiration')return inspirationView(); return '';
@@ -109,37 +109,57 @@ function calcZakat(){
  const rupiah=x=>'Rp '+Math.round(x).toLocaleString('id-ID'),priceNote=hasPrice?'Mencapai nisab':'Nisab belum dapat diperiksa: masukkan harga emas';
  const box=document.getElementById('zakat-results');if(box)box.innerHTML='<div><span>Nisab 85 gram emas</span><b>'+(hasPrice?rupiah(nisab):'Belum tersedia')+'</b></div><div><span>Zakat penghasilan (estimasi tahunan)</span><b>'+rupiah(incomeDue)+'</b><small>'+(hasPrice?(income>=nisab?'Mencapai nisab':'Belum mencapai nisab'):priceNote)+'</small></div><div><span>Zakat tabungan dan emas</span><b>'+rupiah(savingsDue)+'</b><small>'+(!hasPrice?priceNote:!haul?'Belum dihitung karena haul belum dikonfirmasi':savings>=nisab?'Mencapai nisab':'Belum mencapai nisab')+'</small></div><div><span>Zakat fitrah</span><b>'+rupiah(fitrah)+'</b><small>Nominal masukan × jumlah jiwa</small></div>';
 }
-function updateInspirePreview(){
- const text=document.getElementById('inspire-text')?.value.trim()||'',source=document.getElementById('inspire-source')?.value.trim()||'';
- const box=document.getElementById('inspire-preview');if(box)box.innerHTML='<span>۞ QURAN PREMIUM</span><p>“'+esc(text||'Ayat dan doa pilihanmu akan tampil di sini.')+'”</p><small>'+esc(source||'QURAN PREMIUM')+'</small>';
-}
-async function shareInspiration(){
- const text=document.getElementById('inspire-text')?.value.trim();
- if(!text){alert('Masukkan kutipan ayat atau doa terlebih dahulu.');return;}
- const source=document.getElementById('inspire-source')?.value.trim()||'Quran Premium';
- await shareQuote(text,source);
-}
-export async function shareQuote(text,source='Quran Premium'){
- const value=String(text||'').trim();if(!value)throw new Error('Teks kutipan masih kosong.');
+let inspirationBlob=null;
+let inspirationObjectUrl=null;
+function createInspirationBlob(){
+ const value=document.getElementById('inspire-text')?.value.trim()||'';
+ const source=document.getElementById('inspire-source')?.value.trim()||'';
+ if(!value)throw new Error('Masukkan kutipan ayat atau doa terlebih dahulu.');
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
- const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas tidak tersedia.');
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas tidak tersedia pada perangkat ini.');
  const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#174b3b');grad.addColorStop(.55,'#0d3027');grad.addColorStop(1,'#061b16');
  ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
  ctx.strokeStyle='#d8b66a';ctx.lineWidth=3;ctx.strokeRect(42,42,996,1266);
  ctx.strokeStyle='rgba(216,182,106,.35)';ctx.lineWidth=1;ctx.strokeRect(58,58,964,1234);
- ctx.textAlign='center';ctx.fillStyle='#e6c77e';ctx.font='bold 34px sans-serif';ctx.fillText('۞  QURAN PREMIUM  ۞',540,145);
- const rtl=/[\u0600-\u06FF]/.test(value);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign='center';
+ ctx.textAlign='center';ctx.direction='ltr';ctx.fillStyle='#e6c77e';ctx.font='bold 34px sans-serif';ctx.fillText('۞  QURAN PREMIUM  ۞',540,145);
+ const rtl=/[\u0600-\u06FF]/.test(value);ctx.direction=rtl?'rtl':'ltr';
  let fontSize=48,lines=[];
  const wrap=()=>{ctx.font=fontSize+'px serif';const result=[];let line='';for(const word of value.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>850&&line){result.push(line);line=word;}else line=test;}if(line)result.push(line);return result;};
- lines=wrap();while(lines.length>11&&fontSize>27){fontSize-=2;lines=wrap();}
- const lineHeight=Math.round(fontSize*1.55),totalHeight=lines.length*lineHeight,startY=660-totalHeight/2+fontSize/2;
- ctx.fillStyle='#fbf7e9';lines.slice(0,11).forEach((line,index)=>ctx.fillText(line,540,startY+index*lineHeight,850));
- ctx.direction='ltr';ctx.fillStyle='#e2c477';ctx.font='27px sans-serif';ctx.fillText(String(source||'Quran Premium').slice(0,90),540,1110,880);
+ lines=wrap();while(lines.length>13&&fontSize>26){fontSize-=2;lines=wrap();}
+ if(lines.length>13)lines=lines.slice(0,12).concat(lines.slice(12,13).map(x=>x.slice(0,90)+'…'));
+ const lineHeight=Math.round(fontSize*1.55),totalHeight=lines.length*lineHeight,startY=690-totalHeight/2+fontSize/2;
+ ctx.fillStyle='#fbf7e9';lines.forEach((line,index)=>ctx.fillText(line,540,startY+index*lineHeight,850));
+ ctx.direction='ltr';ctx.fillStyle='#e2c477';ctx.font='27px sans-serif';ctx.fillText(source.slice(0,90)||'Quran Premium',540,1110,880);
  ctx.font='20px sans-serif';ctx.fillText('QURAN PREMIUM · TEMAN DEKAT DALAM SETIAP AYAT',540,1200,900);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Kartu tidak dapat dibuat.');
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Gambar kartu gagal dibuat.')),'image/png'));
+}
+async function buildInspirationPreview(){
+ const status=document.getElementById('inspire-status'),box=document.getElementById('inspire-preview');
+ try{
+  if(status)status.textContent='Membuat gambar kartu…';
+  const blob=await createInspirationBlob();inspirationBlob=blob;
+  if(inspirationObjectUrl)URL.revokeObjectURL(inspirationObjectUrl);
+  inspirationObjectUrl=URL.createObjectURL(blob);
+  if(box)box.innerHTML='<img class="inspire-card-image" src="'+inspirationObjectUrl+'" alt="Pratinjau kartu inspirasi ayat">';
+  if(status)status.textContent='Kartu berhasil dibuat. Kamu bisa menyimpan PNG atau membagikannya.';
+  return blob;
+ }catch(error){if(status)status.textContent=error.message;throw error;}
+}
+function downloadInspiration(blob){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inspirasi-quran-premium.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function shareInspiration(){
+ const blob=inspirationBlob||await createInspirationBlob();
+ const native=window.Capacitor?.Plugins?.InspirationShare;
+ if(native?.share){
+  const buffer=await blob.arrayBuffer(),bytes=new Uint8Array(buffer);let binary='';
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  await native.share({base64:btoa(binary),filename:'inspirasi-quran-premium.png'});
+  return;
+ }
  const file=new File([blob],'inspirasi-quran-premium.png',{type:'image/png'});
- if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Inspirasi Quran Premium'});return;}
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inspirasi-quran-premium.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Inspirasi Quran Premium'});return;}
+ downloadInspiration(blob);
 }
 export async function handleIbadahFeatureClick(button,toast){
  if(button.dataset.shareQuote){try{await shareQuote(button.dataset.shareQuote,button.dataset.shareSource||'Quran Premium');}catch(error){if(error?.name!=='AbortError')toast('Kartu belum dapat dibagikan.');}return true;}
@@ -155,12 +175,12 @@ export async function handleIbadahFeatureClick(button,toast){
  if(action==='zakat-price'){await loadGoldPrice(toast);return true;}
  if(action==='zakat-calc'){const data={gold:Number(document.getElementById('z-gold').value)||0,income:Number(document.getElementById('z-income').value)||0,savings:Number(document.getElementById('z-savings').value)||0,goldGram:Number(document.getElementById('z-grams').value)||0,fitrah:Number(document.getElementById('z-fitrah').value)||0,people:Number(document.getElementById('z-people').value)||1,haul:!!document.getElementById('z-haul').checked};write('quran-zakat-input',data);calcZakat();return true;}
  if(action==='hijri-notify'){try{const plugin=window.Capacitor?.Plugins?.PrayerReminder;if(!plugin)throw new Error('Plugin notifikasi Android belum tersedia.');await plugin.requestNotificationPermission();const reminders=read('quran-hijri-reminders',{fast:false,events:false});const result=await scheduleHijriReminders(reminders);toast('Pengingat H-1 dijadwalkan: '+result.count+' tanggal.');}catch(error){toast(error?.message||'Pengingat belum dapat dijadwalkan.');}return true;}
- if(action==='inspire-preview'){updateInspirePreview();return true;}
- if(action==='inspire-share'){updateInspirePreview();try{await shareInspiration();}catch(error){if(error?.name!=='AbortError')toast('Kartu belum dapat dibagikan pada perangkat ini.');}return true;}
+ if(action==='inspire-preview'){try{await buildInspirationPreview();}catch(error){toast(error.message||'Kartu gagal dibuat.');}return true;}
+ if(action==='inspire-save'){try{const blob=inspirationBlob||await buildInspirationPreview();downloadInspiration(blob);toast('Kartu PNG disiapkan untuk disimpan.');}catch(error){toast(error.message||'Kartu gagal disimpan.');}return true;}
+ if(action==='inspire-share'){try{await shareInspiration();}catch(error){if(error?.name!=='AbortError')toast(error?.message||'Kartu belum dapat dibagikan.');}return true;}
  return true;
 }
 export function handleIbadahFeatureInput(event){
- if(event.target.id==='inspire-text'||event.target.id==='inspire-source')updateInspirePreview();
  if(event.target.id==='z-gold'||event.target.id==='z-income'||event.target.id==='z-savings'||event.target.id==='z-grams'||event.target.id==='z-fitrah'||event.target.id==='z-people'||event.target.id==='z-haul')calcZakat();
 }
 export async function handleIbadahFeatureChange(event){
