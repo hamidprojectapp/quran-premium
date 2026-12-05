@@ -366,3 +366,31 @@
 .inspire-preview>p{padding:24px 4px;color:#f7f2e4;font-size:13px;line-height:1.9}
 .inspire-card-image{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 8px 28px #0005}
 .inspire-secondary{margin-top:9px;background:linear-gradient(100deg,#174b3b,#23644d);color:#f3e6c2;border:1px solid #d8b66a66}
+
+
+/* Tracker Ibadah v2 */
+.tracker-v2 .tracker-date-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0;color:var(--muted);font-size:10px}
+.tracker-v2 .tracker-date-row b{color:var(--gold);font-weight:600}
+.tracker-khatam-card{padding:16px;margin:14px 0;border:1px solid rgba(216,182,106,.3);border-radius:16px;background:linear-gradient(135deg,#123b30,#0b2922)}
+.tracker-khatam-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:12px}
+.tracker-khatam-top>div{display:grid;gap:4px}
+.tracker-khatam-top small{font-size:9px;letter-spacing:.08em;color:var(--muted)}
+.tracker-khatam-top strong{font-size:32px;color:var(--gold)}
+.tracker-khatam-top>span{font-size:10px;color:var(--muted);text-align:right}
+.tracker-khatam-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
+.tracker-khatam-stats span{display:grid;gap:4px}
+.tracker-khatam-stats b{font-size:12px;color:var(--gold)}
+.tracker-khatam-stats small{font-size:9px;color:var(--muted)}
+.tracker-v2 .tracker-input-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tracker-daily-target{padding:14px;margin:14px 0;border:1px solid rgba(216,182,106,.2);border-radius:14px;background:rgba(216,182,106,.06)}
+.tracker-daily-target>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tracker-daily-target>div:first-child b{font-size:11px}
+.tracker-daily-target>div:first-child small{font-size:10px;color:var(--gold)}
+.tracker-v2 .tracker-checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tracker-v2 .tracker-check{align-items:flex-start;min-height:48px}
+.tracker-v2 .tracker-check span{display:grid;gap:4px}
+.tracker-link-note{font-size:9px;color:var(--gold);line-height:1.4}
+.tracker-v2 .tracker-check input{margin-top:1px}
+:root[data-theme="light"] .tracker-khatam-card{background:linear-gradient(135deg,#edf4ed,#fffefa);border-color:#d9dfd7}
+:root[data-theme="light"] .tracker-daily-target{background:#fffefa;border-color:#e5dfcf}
+@media(max-width:360px){.tracker-khatam-top{align-items:flex-start;flex-direction:column}.tracker-khatam-top>span{text-align:left}.tracker-v2 .tracker-checks{grid-template-columns:1fr}}
