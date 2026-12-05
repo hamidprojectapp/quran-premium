@@ -127,8 +127,8 @@ export async function shareQuote(text,source='Quran Premium'){
 }
 export async function handleIbadahFeatureClick(button,toast){
  if(button.dataset.shareQuote){try{await shareQuote(button.dataset.shareQuote,button.dataset.shareSource||'Quran Premium');}catch(error){if(error?.name!=='AbortError')toast('Kartu belum dapat dibagikan.');}return true;}
- const action=button.dataset.featureAction;if(!action)return false;
  if(button.dataset.zakatTab){const tab=button.dataset.zakatTab;document.querySelectorAll('[data-zakat-tab]').forEach(x=>x.classList.toggle('active',x.dataset.zakatTab===tab));document.querySelectorAll('[data-zakat-panel]').forEach(x=>x.hidden=x.dataset.zakatPanel!==tab);return true;}
+ const action=button.dataset.featureAction;if(!action)return false;
  if(action==='adhkar-prev'||action==='adhkar-next'){adhkarState.index=(adhkarState.index+(action==='adhkar-next'?1:-1)+adhkar.length)%adhkar.length;adhkarState.count=0;const box=document.querySelector('#tool');if(box)box.innerHTML=adhkarView()+'<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>';return true;}
  if(action==='adhkar-tap'){const item=adhkar[adhkarState.index];adhkarState.count=Math.min(item.count,adhkarState.count+1);const count=document.getElementById('adhkar-count');if(count)count.textContent=adhkarState.count;if(adhkarState.count===item.count){toast('Hitungan dzikir selesai.');if(navigator.vibrate)navigator.vibrate([35,45,35]);button.textContent='Selesai ✓';}return true;}
  if(action==='adhkar-reset'){adhkarState.count=0;const count=document.getElementById('adhkar-count');if(count)count.textContent='0';return true;}
