@@ -75,7 +75,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (name == null) name = "Waktu sholat";
         if (sound == null) sound = "short";
         String channelId = "quran_prayer_" + sound;
-        createChannel(context, channelId, sound);
+        createChannel(context, channelId, sound, title);
 
         Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         PendingIntent content = open == null ? null : PendingIntent.getActivity(context, 9001, open,
@@ -104,12 +104,12 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         }
     }
 
-    private void createChannel(Context context, String channelId, String sound) {
+    private void createChannel(Context context, String channelId, String sound, String title) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null || manager.getNotificationChannel(channelId) != null) return;
-        NotificationChannel channel = new NotificationChannel(channelId, "Pengingat Sholat", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Pengingat waktu sholat Quran Premium");
+        NotificationChannel channel = new NotificationChannel(channelId, (title == null || title.isEmpty()) ? "Pengingat Sholat" : title, NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("Pengingat ibadah Quran Premium");
         if ("silent".equals(sound) || "adhan".equals(sound) || "fajr".equals(sound)) channel.setSound(null, null);
         manager.createNotificationChannel(channel);
     }
