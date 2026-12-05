@@ -98,24 +98,32 @@ function updateInspirePreview(){
  const box=document.getElementById('inspire-preview');if(box)box.innerHTML='<span>۞ QURAN PREMIUM</span><p>“'+esc(text||'Ayat dan doa pilihanmu akan tampil di sini.')+'”</p><small>'+esc(source||'QURAN PREMIUM')+'</small>';
 }
 async function shareInspiration(){
- const text=document.getElementById('inspire-text')?.value.trim();if(!text){alert('Masukkan kutipan ayat atau doa terlebih dahulu.');return;}
+ const text=document.getElementById('inspire-text')?.value.trim();
+ if(!text){alert('Masukkan kutipan ayat atau doa terlebih dahulu.');return;}
  const source=document.getElementById('inspire-source')?.value.trim()||'Quran Premium';
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');
- const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#123e32');grad.addColorStop(1,'#071f19');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
+ await shareQuote(text,source);
+}
+export async function shareQuote(text,source='Quran Premium'){
+ const value=String(text||'').trim();if(!value)throw new Error('Teks kutipan masih kosong.');
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas tidak tersedia.');
+ const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#174b3b');grad.addColorStop(.55,'#0d3027');grad.addColorStop(1,'#061b16');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
  ctx.strokeStyle='#d8b66a';ctx.lineWidth=3;ctx.strokeRect(42,42,996,1266);
+ ctx.strokeStyle='rgba(216,182,106,.35)';ctx.lineWidth=1;ctx.strokeRect(58,58,964,1234);
  ctx.textAlign='center';ctx.fillStyle='#e6c77e';ctx.font='bold 34px sans-serif';ctx.fillText('۞  QURAN PREMIUM  ۞',540,145);
- ctx.fillStyle='#f6f1df';ctx.font='42px serif';const words=text.split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>850&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
- const lineHeight=64,startY=675-(lines.length*lineHeight)/2;lines.slice(0,12).forEach((l,i)=>ctx.fillText(l,540,startY+i*lineHeight));
- ctx.fillStyle='#d8b66a';ctx.font='28px sans-serif';ctx.fillText(source.slice(0,70),540,1115);ctx.font='22px sans-serif';ctx.fillText('QURAN PREMIUM · TEMAN DEKAT DALAM SETIAP AYAT',540,1215);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){alert('Kartu tidak dapat dibuat pada perangkat ini.');return;}
+ const rtl=/[\u0600-\u06FF]/.test(value);ctx.direction=rtl?'rtl':'ltr';ctx.textAlign='center';
+ let fontSize=48,lines=[];
+ const wrap=()=>{ctx.font=fontSize+'px serif';const result=[];let line='';for(const word of value.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>850&&line){result.push(line);line=word;}else line=test;}if(line)result.push(line);return result;};
+ lines=wrap();while(lines.length>11&&fontSize>27){fontSize-=2;lines=wrap();}
+ const lineHeight=Math.round(fontSize*1.55),totalHeight=lines.length*lineHeight,startY=660-totalHeight/2+fontSize/2;
+ ctx.fillStyle='#fbf7e9';lines.slice(0,11).forEach((line,index)=>ctx.fillText(line,540,startY+index*lineHeight,850));
+ ctx.direction='ltr';ctx.fillStyle='#e2c477';ctx.font='27px sans-serif';ctx.fillText(String(source||'Quran Premium').slice(0,90),540,1110,880);
+ ctx.font='20px sans-serif';ctx.fillText('QURAN PREMIUM · TEMAN DEKAT DALAM SETIAP AYAT',540,1200,900);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Kartu tidak dapat dibuat.');
  const file=new File([blob],'inspirasi-quran-premium.png',{type:'image/png'});
  if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Inspirasi Quran Premium'});return;}
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inspirasi-quran-premium.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-export async function shareQuote(text,source='Quran Premium'){
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');
- const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#123e32');grad.addColorStop(1,'#071f19');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);ctx.strokeStyle='#d8b66a';ctx.lineWidth=3;ctx.strokeRect(42,42,996,1266);ctx.textAlign='center';ctx.fillStyle='#e6c77e';ctx.font='bold 34px sans-serif';ctx.fillText('۞  QURAN PREMIUM  ۞',540,145);ctx.fillStyle='#f6f1df';ctx.font='42px serif';const words=String(text).split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>850&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);const lineHeight=64,startY=675-(Math.min(lines.length,12)*lineHeight)/2;lines.slice(0,12).forEach((l,i)=>ctx.fillText(l,540,startY+i*lineHeight));ctx.fillStyle='#d8b66a';ctx.font='28px sans-serif';ctx.fillText(String(source).slice(0,70),540,1115);ctx.font='22px sans-serif';ctx.fillText('QURAN PREMIUM · TEMAN DEKAT DALAM SETIAP AYAT',540,1215);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Kartu tidak dapat dibuat.');const file=new File([blob],'inspirasi-quran-premium.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Inspirasi Quran Premium'});return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='inspirasi-quran-premium.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export async function handleIbadahFeatureClick(button,toast){
  if(button.dataset.shareQuote){try{await shareQuote(button.dataset.shareQuote,button.dataset.shareSource||'Quran Premium');}catch(error){if(error?.name!=='AbortError')toast('Kartu belum dapat dibagikan.');}return true;}
