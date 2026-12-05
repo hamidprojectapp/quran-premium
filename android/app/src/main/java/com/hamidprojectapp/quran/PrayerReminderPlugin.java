@@ -51,13 +51,23 @@ public class PrayerReminderPlugin extends Plugin {
             Context context = getContext();
             String old = context.getSharedPreferences("prayer_reminders", Context.MODE_PRIVATE).getString("events", "[]");
             JSONArray previous = new JSONArray(old);
-            for (int i = 0; i < previous.length(); i++) PrayerAlarmReceiver.cancel(context, previous.getJSONObject(i).optString("id", ""));
+            java.util.HashSet<String> incomingGroups = new java.util.HashSet<>();
+            for (int i = 0; i < events.length(); i++) incomingGroups.add(events.getJSONObject(i).optString("group", "prayer"));
+            JSONArray future = new JSONArray();
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < previous.length(); i++) {
+                JSONObject event = previous.getJSONObject(i);
+                String group = event.optString("group", "prayer");
+                if (incomingGroups.contains(group)) {
+                    PrayerAlarmReceiver.cancel(context, event.optString("id", ""));
+                } else if (event.optLong("at", 0L) > now) {
+                    future.put(event);
+                }
+            }
             String legacy = context.getSharedPreferences("prayer_reminders", Context.MODE_PRIVATE).getString("items", "[]");
             JSONArray oldItems = new JSONArray(legacy);
             for (int i = 0; i < oldItems.length(); i++) PrayerAlarmReceiver.cancelLegacy(context, oldItems.getJSONObject(i).optString("name", ""));
             int scheduled = 0;
-            JSONArray future = new JSONArray();
-            long now = System.currentTimeMillis();
             for (int i = 0; i < events.length(); i++) {
                 JSONObject event = events.getJSONObject(i);
                 if (!event.optBoolean("enabled", true)) continue;
