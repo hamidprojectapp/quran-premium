@@ -358,3 +358,11 @@
 .matsurat-reference{display:block;margin-top:8px;color:var(--muted);font-size:9px;line-height:1.6}
 .matsurat-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(216,182,106,.14)}.matsurat-card-foot>span{font-size:10px;color:var(--muted)}.matsurat-card-foot>span b{color:var(--gold)}.matsurat-card-foot button{min-width:90px;padding:9px 12px;font-size:10px}.matsurat-card-foot button:disabled{opacity:.7;background:rgba(105,176,129,.18);color:#9bd3a8}
 :root[data-theme="light"] .matsurat-card{background:#fffefa;border-color:#e5dfcf}:root[data-theme="light"] .matsurat-arabic{color:#174b39}:root[data-theme="light"] .matsurat-translation{color:#344b40}
+
+
+/* Inspiration Ayat: rendered PNG card preview */
+.inspire-preview{overflow:hidden;margin:16px 0;padding:18px;border:1px solid #d8b66a55;border-radius:16px;background:linear-gradient(145deg,#123e32,#081f19);text-align:center}
+.inspire-preview>span,.inspire-preview>small{display:block;color:#e6c77e;font-size:10px;letter-spacing:1.2px}
+.inspire-preview>p{padding:24px 4px;color:#f7f2e4;font-size:13px;line-height:1.9}
+.inspire-card-image{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 8px 28px #0005}
+.inspire-secondary{margin-top:9px;background:linear-gradient(100deg,#174b3b,#23644d);color:#f3e6c2;border:1px solid #d8b66a66}
