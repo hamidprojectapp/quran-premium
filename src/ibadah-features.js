@@ -17,6 +17,11 @@ const adhkar = [
  
 ];
 const adhkarState = {index:0,count:0};
+let adhkarTouchStart=null;
+if(typeof document!=='undefined'){
+ document.addEventListener('touchstart',event=>{if(!event.target.closest('#tool .adhkar-card')||!event.touches?.length)return;adhkarTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
+ document.addEventListener('touchend',event=>{if(!adhkarTouchStart||!event.changedTouches?.length)return;const start=adhkarTouchStart;adhkarTouchStart=null;const end=event.changedTouches[0],dx=end.clientX-start.x,dy=end.clientY-start.y;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25||!event.target.closest('#tool .adhkar-card'))return;adhkarState.index=(adhkarState.index+(dx<0?1:-1)+adhkar.length)%adhkar.length;adhkarState.count=0;const box=document.querySelector('#tool');if(box)box.innerHTML=adhkarView()+'<button class="back ibadah-back" data-ibadah-back>‹ Kembali ke Ruang Ibadah</button>';},{passive:true});
+}
 function adhkarView(){
  const item=adhkar[adhkarState.index]; const done=adhkarState.count>=item.count;
  return '<section class="panel tool ibadah-feature-panel"><label>DZIKIR PAGI & PETANG</label><h2>Dzikir pilihan bersumber</h2><p>Bacaan dzikir dengan rujukan yang dicantumkan pada setiap bacaan.</p><div class="adhkar-nav"><button data-feature-action="adhkar-prev">‹ Sebelumnya</button><span>'+ (adhkarState.index+1)+' / '+adhkar.length+'</span><button data-feature-action="adhkar-next">Berikutnya ›</button></div><article class="adhkar-card"><small>('+item.count+' kali) · '+esc(item.title)+'</small><div class="arabic adhkar-arabic">'+item.ar+'</div><p class="adhkar-latin">'+esc(item.latin)+'</p><p>'+esc(item.meaning)+'</p><small class="feature-source">'+esc(item.source)+'</small><div class="adhkar-counter"><strong id="adhkar-count">'+adhkarState.count+'</strong><span>/ '+item.count+'</span></div><button class="gold-button" data-feature-action="adhkar-tap">'+(done?'Selesai ✓':'Ketuk untuk berdzikir')+'</button><button class="reset" data-feature-action="adhkar-reset">Ulangi hitungan</button></article><p class="feature-note">Audio murottal per bacaan belum diaktifkan. Teks dan rujukan ditampilkan agar bacaan dapat diperiksa.</p></section>';
