@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
         registerPlugin(NativePickerPlugin.class);
+        registerPlugin(NativeDashboardPlugin.class);
         registerPlugin(QiblaCompassPlugin.class);
         registerPlugin(PrayerReminderPlugin.class);
         registerPlugin(InspirationSharePlugin.class);
