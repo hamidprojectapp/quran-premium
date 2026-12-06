@@ -56,7 +56,7 @@ public class NativeDashboardPlugin extends Plugin {
             dashboard = buildDashboard(getActivity());
             getActivity().addContentView(dashboard, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            if (webView != null) webView.setVisibility(View.INVISIBLE);
+            // Keep the WebView visible underneath as a safety fallback if the native view fails to render.
             call.resolve();
         });
     }
