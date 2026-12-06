@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -75,7 +76,8 @@ public class NativeDashboardPlugin extends Plugin {
     public void hide(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (dashboard != null) {
-                ((ViewGroup) dashboard.getParent()).removeView(dashboard);
+                ViewParent parent = dashboard.getParent();
+                if (parent instanceof ViewGroup) ((ViewGroup) parent).removeView(dashboard);
                 dashboard = null;
             }
             if (webView != null) webView.setVisibility(View.VISIBLE);
@@ -167,6 +169,7 @@ public class NativeDashboardPlugin extends Plugin {
         addGap(verse, 12);
         TextView verseText = text(dailyVerse, 19, Color.WHITE, false);
         verseText.setGravity(Gravity.CENTER);
+        verseText.setLineSpacing(dp(8), 1.0f);
         verseText.setTag("dailyVerse");
         verse.addView(verseText);
         addGap(verse, 10);
@@ -197,7 +200,7 @@ public class NativeDashboardPlugin extends Plugin {
         lastText.setTag("lastRead");
         last.addView(lastText);
         addGap(last, 10);
-        last.addView(action("Lanjutkan membaca", "quran", true));
+        last.addView(action("Lanjutkan membaca", "continue", true));
         addGap(body, 20);
 
         TextView menuTitle = text("Menu utama", 18, Color.WHITE, true);
