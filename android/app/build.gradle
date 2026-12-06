@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// Audio adzan disimpan di root repository; salin ke Android res/raw saat build.
+def generatedAdhanResDir = layout.buildDirectory.dir('generated/res/adhan')
+android.sourceSets.main.res.srcDir(generatedAdhanResDir)
+tasks.register('copyAdhanAudio', Copy) {
+    from(rootProject.file('../adhan.mp3'))
+    from(rootProject.file('../adhan_fajr.mp3'))
+    into(generatedAdhanResDir.map { it.dir('raw') })
+}
+tasks.named('preBuild').configure { dependsOn('copyAdhanAudio') }
+
 // Release signing secrets are stored locally in android/keystore.properties.
 // That file is excluded from Git and must never be committed.
 def keystoreProperties = new Properties()
