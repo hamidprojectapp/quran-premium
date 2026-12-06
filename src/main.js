@@ -46,6 +46,12 @@ function syncNativeDashboard(){
 function handleNativeDashboardNavigation(page){
  if(!page)return;
  if(page==='tasbih'){tool('tasbih');return;}
+ if(page==='continue'){
+  const last=S.last;
+  if(last?.number){S.detailReturnPage='home';openSurah(last.number,last.ayah||1);}
+  else{S.page='quran';render();load();}
+  return;
+ }
  S.ibadahTool=null;S.previousIbadahTool=null;
  if(qiblaListener){qiblaListener.remove();qiblaListener=null;window.Capacitor?.Plugins?.QiblaCompass?.stop();}
  S.page=page;
