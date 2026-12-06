@@ -28,7 +28,8 @@ public class NativeDashboardPlugin extends Plugin {
     private final int card = Color.rgb(17, 75, 63);
     private final int gold = Color.rgb(224, 190, 112);
     private String lastRead = "Belum ada bacaan terakhir";
-    private String dailyVerse = "Memuat ayat pilihan hari ini...";
+    private String dailyVerseArabic = "Memuat ayat pilihan hari ini...";
+    private String dailyVerseTranslation = "";
     private String verseSource = "";
     private String prayerTime = "—";
     private String dailyTarget = "104 ayat";
@@ -41,7 +42,8 @@ public class NativeDashboardPlugin extends Plugin {
     @PluginMethod
     public void show(PluginCall call) {
         lastRead = call.getString("lastRead", lastRead);
-        dailyVerse = call.getString("dailyVerse", dailyVerse);
+        dailyVerseArabic = call.getString("dailyVerseArabic", dailyVerseArabic);
+        dailyVerseTranslation = call.getString("dailyVerseTranslation", dailyVerseTranslation);
         verseSource = call.getString("verseSource", verseSource);
         prayerTime = call.getString("prayerTime", prayerTime);
         dailyTarget = call.getString("dailyTarget", dailyTarget);
@@ -62,7 +64,8 @@ public class NativeDashboardPlugin extends Plugin {
     @PluginMethod
     public void update(PluginCall call) {
         lastRead = call.getString("lastRead", lastRead);
-        dailyVerse = call.getString("dailyVerse", dailyVerse);
+        dailyVerseArabic = call.getString("dailyVerseArabic", dailyVerseArabic);
+        dailyVerseTranslation = call.getString("dailyVerseTranslation", dailyVerseTranslation);
         verseSource = call.getString("verseSource", verseSource);
         prayerTime = call.getString("prayerTime", prayerTime);
         dailyTarget = call.getString("dailyTarget", dailyTarget);
@@ -167,11 +170,16 @@ public class NativeDashboardPlugin extends Plugin {
         verseTitle.setGravity(Gravity.CENTER);
         verse.addView(verseTitle);
         addGap(verse, 12);
-        TextView verseText = text(dailyVerse, 19, Color.WHITE, false);
-        verseText.setGravity(Gravity.CENTER);
-        verseText.setLineSpacing(dp(8), 1.0f);
-        verseText.setTag("dailyVerse");
-        verse.addView(verseText);
+        TextView verseArabic = text(dailyVerseArabic, 25, Color.WHITE, false);
+        verseArabic.setGravity(Gravity.CENTER);
+        verseArabic.setLineSpacing(dp(10), 1.0f);
+        verseArabic.setTag("dailyVerseArabic");
+        verse.addView(verseArabic);
+        addGap(verse, 12);
+        TextView verseTranslation = text(dailyVerseTranslation, 15, Color.WHITE, false);
+        verseTranslation.setGravity(Gravity.CENTER);
+        verseTranslation.setTag("dailyVerseTranslation");
+        verse.addView(verseTranslation);
         addGap(verse, 10);
         TextView source = text(verseSource, 12, gold, false);
         source.setGravity(Gravity.CENTER);
@@ -252,7 +260,8 @@ public class NativeDashboardPlugin extends Plugin {
 
     private void refreshDashboard() {
         if (dashboard == null) return;
-        setTaggedText(dashboard, "dailyVerse", dailyVerse);
+        setTaggedText(dashboard, "dailyVerseArabic", dailyVerseArabic);
+        setTaggedText(dashboard, "dailyVerseTranslation", dailyVerseTranslation);
         setTaggedText(dashboard, "verseSource", verseSource);
         setTaggedText(dashboard, "prayerTime", "Subuh  " + prayerTime);
         setTaggedText(dashboard, "dailyTarget", "Tilawah  " + dailyTarget);
