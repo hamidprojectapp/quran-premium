@@ -29,7 +29,7 @@ const save=()=>localStorage.setItem('quran-bookmarks',JSON.stringify(S.bookmarks
 const nav=(p,t,i)=>'<button class="nav-item '+(S.page===p?'active':'')+'" data-page="'+p+'"><span class="nav-icon">'+iconSvg(i)+'</span><span class="nav-label">'+t+'</span></button>';
 function nativeDashboardData(){
  const last=S.last?(S.surahs.find(x=>x.number===Number(S.last.number))?.englishName||S.last.name||('Surah '+S.last.number))+' ('+S.last.number+':'+(S.last.ayah||1)+')':'Belum ada bacaan terakhir';
- const verse=S.dailyVerse?S.dailyVerse.arabic+'\\n'+S.dailyVerse.translation:(S.dailyVerseLoading?'Memuat ayat pilihan hari ini...':'Ayat pilihan hari ini belum tersedia');
+ const verse=S.dailyVerse?S.dailyVerse.arabic+'\n'+S.dailyVerse.translation:(S.dailyVerseLoading?'Memuat ayat pilihan hari ini...':'Ayat pilihan hari ini belum tersedia');
  const source=S.dailyVerse?'QS. '+S.dailyVerse.surah+' : '+S.dailyVerse.ayah:'';
  const fajr=prayerSchedule?.timings?.Fajr?String(prayerSchedule.timings.Fajr).slice(0,5):'—';
  let target=104;try{target=Number(JSON.parse(localStorage.getItem('quran-tracker-v2')||'{}')?.goal?.dailyTarget)||104;}catch{}
