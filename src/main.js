@@ -27,8 +27,35 @@ const SURAH_MEANINGS={
 const iconSvg=name=>{const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M12 7v14"/><path d="M3 18V5a2 2 0 0 1 2-2h3a4 4 0 0 1 4 4 4 4 0 0 1 4-4h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4a3 3 0 0 0-3 2 3 3 0 0 0-3-2H5a2 2 0 0 1-2-2z"/>',bookmark:'<path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/>',settings:'<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.5.9l-.2 1.5h-3l-.2-1.5a8 8 0 0 1-1.5-.9l-1.4.6-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.6a8 8 0 0 1 1.5-.9l.2-1.5h3l.2 1.5a8 8 0 0 1 1.5.9l1.4-.6 1.5 2.6-1.1.9a7 7 0 0 1 0 1.8z" transform="translate(-1 -1)"/>',heart:'<path d="M20.8 8.8c0 4.2-8.8 10-8.8 10s-8.8-5.8-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7z"/>',tasbih:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>',back:'<path d="m15 18-6-6 6-6"/>'};return '<svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.book)+'</svg>';};
 const save=()=>localStorage.setItem('quran-bookmarks',JSON.stringify(S.bookmarks));
 const nav=(p,t,i)=>'<button class="nav-item '+(S.page===p?'active':'')+'" data-page="'+p+'"><span class="nav-icon">'+iconSvg(i)+'</span><span class="nav-label">'+t+'</span></button>';
+function nativeDashboardData(){
+ const last=S.last?(S.surahs.find(x=>x.number===Number(S.last.number))?.englishName||S.last.name||('Surah '+S.last.number))+' ('+S.last.number+':'+(S.last.ayah||1)+')':'Belum ada bacaan terakhir';
+ const verse=S.dailyVerse?S.dailyVerse.arabic+'\\n'+S.dailyVerse.translation:(S.dailyVerseLoading?'Memuat ayat pilihan hari ini...':'Ayat pilihan hari ini belum tersedia');
+ const source=S.dailyVerse?'QS. '+S.dailyVerse.surah+' : '+S.dailyVerse.ayah:'';
+ const fajr=prayerSchedule?.timings?.Fajr?String(prayerSchedule.timings.Fajr).slice(0,5):'—';
+ let target=104;try{target=Number(JSON.parse(localStorage.getItem('quran-tracker-v2')||'{}')?.goal?.dailyTarget)||104;}catch{}
+ return {lastRead:last,dailyVerse:verse,verseSource:source,prayerTime:fajr,dailyTarget:target+' ayat'};
+}
+function syncNativeDashboard(){
+ if(!Capacitor.isNativePlatform())return;
+ const plugin=window.Capacitor?.Plugins?.NativeDashboard;
+ if(!plugin)return;
+ const data=nativeDashboardData();
+ const request=S.page==='home'?(plugin.show?plugin.show(data):null):(plugin.hide?plugin.hide():null);
+ if(request?.catch)request.catch(error=>console.warn('Dashboard native:',error));
+}
+function handleNativeDashboardNavigation(page){
+ if(!page)return;
+ if(page==='tasbih'){tool('tasbih');return;}
+ S.ibadahTool=null;S.previousIbadahTool=null;
+ if(qiblaListener){qiblaListener.remove();qiblaListener=null;window.Capacitor?.Plugins?.QiblaCompass?.stop();}
+ S.page=page;
+ render();
+ if(S.page==='quran')load();
+ if(S.page==='home')loadDailyVerse();
+}
 function render(){
  app.innerHTML='<div class="shell"><header><div class="logo">۞</div><div><b>Quran <em>Premium</em></b><small>Teman dekat dalam setiap ayat</small></div><span class="profile">A</span></header><main>'+content()+'</main><nav>'+nav('home','Beranda','home')+nav('quran','Al-Qur’an','book')+nav('bookmark','Tersimpan','bookmark')+nav('ibadah','Ibadah','compass')+nav('settings','Lainnya','settings')+'</nav></div>';
+ syncNativeDashboard();
 }
 function content(){
  if(S.page==='home')return home();
@@ -375,6 +402,11 @@ async function verifyExactAlarmPermissionOnResume(){
 }
 if(Capacitor.isNativePlatform()){
  App.addListener('backButton',handleHardwareBack).catch(error=>console.warn('Listener tombol kembali tidak aktif:',error));
+ const nativeDashboard=window.Capacitor?.Plugins?.NativeDashboard;
+ if(nativeDashboard?.addListener){
+  nativeDashboard.addListener('navigate',event=>handleNativeDashboardNavigation(event?.page))
+   .catch(error=>console.warn('Listener navigasi dashboard native:',error));
+ }
 }
 if(window.Capacitor?.isNativePlatform?.()){
  App.addListener('appStateChange',async({isActive})=>{if(isActive){await verifyExactAlarmPermissionOnResume();if(S.page==='home')await loadDailyVerse();}});
