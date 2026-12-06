@@ -31,8 +31,8 @@ jobs:
       - name: Build web assets
         run: npm run build
 
-      - name: Copy assets to Android
-        run: npx cap copy android
+      - name: Sync Capacitor Android plugins and assets
+        run: npx cap sync android
 
       - name: Build Android debug APK
         working-directory: android
