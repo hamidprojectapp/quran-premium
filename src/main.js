@@ -71,8 +71,8 @@ function home(){
  const prayerItems=[['Subuh',timings.Fajr],['Zuhur',timings.Dhuhr],['Ashar',timings.Asr],['Maghrib',timings.Maghrib],['Isya',timings.Isha]];
  const hijri=prayerSchedule?.date?.hijri;
  const hijriDate=hijri?(hijri.day+' '+(hijri.month?.en||hijri.month?.ar||'')+' '+hijri.year+' H'):'Tanggal Hijriah mengikuti jadwal lokasi';
- const locationName=prayerLocation?.city||'Lokasi perangkat';
- const prayerCard='<section class="dashboard-prayer-card"><div class="dashboard-prayer-head"><div><h2>Jadwal Sholat &amp; Lokasi</h2><div class="dashboard-prayer-meta"><span>⌖ '+esc(locationName)+'</span><time>'+esc(hijriDate)+'</time></div></div></div><div class="dashboard-prayer-next"><div><strong id="dashboard-next-name">'+esc(nextPrayer?.name||'—')+'</strong><b id="dashboard-next-time">'+(nextPrayer?esc(nextPrayer.time):'--:--')+'</b><small>Sholat berikutnya</small></div><span id="dashboard-prayer-countdown">--:--:--</span></div><div class="dashboard-prayer-times">'+prayerItems.map(([name,time])=>'<div class="'+(nextPrayer?.name===name?'active':'')+'"><span>'+name+'</span><b>'+ (time?esc(String(time).slice(0,5)):'--:--')+'</b></div>').join('')+'</div></section>';
+ const locationName=prayerLocation?.city||'Mendeteksi lokasi…';
+ const prayerCard='<section class="dashboard-prayer-card"><div class="dashboard-prayer-head"><div><h2>Jadwal Sholat &amp; Lokasi</h2><div class="dashboard-prayer-meta"><span id="dashboard-location-name">⌖ '+esc(locationName)+'</span><time>'+esc(hijriDate)+'</time></div></div></div><div class="dashboard-prayer-next"><div><strong id="dashboard-next-name">'+esc(nextPrayer?.name||'—')+'</strong><b id="dashboard-next-time">'+(nextPrayer?esc(nextPrayer.time):'--:--')+'</b><small>Sholat berikutnya</small></div><span id="dashboard-prayer-countdown">--:--:--</span></div><div class="dashboard-prayer-times">'+prayerItems.map(([name,time])=>'<div class="'+(nextPrayer?.name===name?'active':'')+'"><span>'+name+'</span><b>'+ (time?esc(String(time).slice(0,5)):'--:--')+'</b></div>').join('')+'</div></section>';
  const verses=Array.isArray(S.dailyVerses)?S.dailyVerses:(S.dailyVerse?[S.dailyVerse]:[]);
  const verseCards=verses.map((v,i)=>'<article class="dashboard-verse-slide"><small>AYAT HARIAN · '+(i+1)+'</small><div class="dashboard-verse-arabic">'+esc(v.arabic)+'</div><p>'+esc(v.translation)+'</p><b>QS. '+esc(v.surah)+' : '+v.ayah+'</b></article>').join('');
  const verseContent=verseCards?'<div class="dashboard-verse-carousel" aria-label="Ayat harian">'+verseCards+'</div>':S.dailyVerseLoading?'<div class="daily-verse-loading">Memuat ayat harian...</div>':S.dailyVerseError?'<div class="daily-verse-loading">Ayat harian belum dapat dimuat.</div><button class="daily-verse-retry" data-refresh-daily-verse>Coba lagi</button>':'<div class="daily-verse-loading">Menyiapkan ayat harian...</div>';
@@ -194,7 +194,7 @@ function ibadah(){
  return '<div class="heading ibadah-heading"><label>TEMAN IBADAH</label><h1>Ruang Ibadah</h1></div><div class="feature-list ibadah-grid"><button data-tool="prayer"><span class="feature-icon">'+iconSvg('clock')+'</span><span><b>Jadwal Salat</b><small>Waktu salat & hitung mundur</small></span><strong>›</strong></button><button data-tool="qibla"><span class="feature-icon">'+iconSvg('compass')+'</span><span><b>Arah Kiblat</b><small>Kompas menuju Ka’bah</small></span><strong>›</strong></button><button data-tool="tasbih"><span class="feature-icon">'+iconSvg('tasbih')+'</span><span><b>Tasbih Digital</b><small>Tasbih Digital</small></span><strong>›</strong></button><button data-tool="duas"><span class="feature-icon">'+iconSvg('heart')+'</span><span><b>Doa Harian</b><small>25 doa sehari-hari</small></span><strong>›</strong></button><button data-tool="asma"><span class="feature-icon">'+iconSvg('star')+'</span><span><b>Asmaul Husna</b><small>99 nama-nama Allah</small></span><strong>›</strong></button><button data-tool="tracker"><span class="feature-icon">▤</span><span><b>Tracker Ibadah</b><small>Target khatam: '+khatam+'% selesai</small></span><strong>›</strong></button><button data-tool="adhkar"><span class="feature-icon">☼</span><span><b>Dzikir Pagi & Petang</b><small>Al-Ma’tsurat Kubra & Sughra</small></span><strong>›</strong></button><button data-tool="zakat"><span class="feature-icon">⚖</span><span><b>Kalkulator Zakat</b><small>Hitung kewajiban zakat</small></span><strong>›</strong></button><button data-tool="hijri"><span class="feature-icon">☾</span><span><b>Kalender Hijriah</b><small>'+esc(hijriToday)+' · puasa sunnah</small></span><strong>›</strong></button><button data-tool="inspiration"><span class="feature-icon">✧</span><span><b>Inspirasi Ayat</b><small>Buat kartu untuk dibagikan</small></span><strong>›</strong></button></div><div id="tool"></div>';
 }
 function getWibDateKey(){const wib=new Date(Date.now()+7*60*60*1000);return wib.getUTCFullYear()+'-'+String(wib.getUTCMonth()+1).padStart(2,'0')+'-'+String(wib.getUTCDate()).padStart(2,'0');}
-function getDailyAyahNumber(dateKey){const [year,month,day]=dateKey.split('-').map(Number);const current=Date.UTC(year,month-1,day);const anchor=Date.UTC(2026,0,1);const dayIndex=Math.floor((current-anchor)/86400000);return ((dayIndex%6236)+6236)%6236+1;}
+function getDailyAyahNumber(dateKey){const [year,month,day]=dateKey.split('-').map(Number);const current=Date.UTC(year,month-1,day);const anchor=Date.UTC(2026,0,1);const dayIndex=Math.floor((current-anchor)/86400000);return 6222+(((dayIndex%15)+15)%15);}
 async function loadDailyVerse(force=false){
  const dateKey=getWibDateKey();
  if(!force&&S.dailyVerseDay===dateKey&&S.dailyVerses?.length)return;
@@ -222,6 +222,26 @@ async function openSurah(n,ayah=1){
 }
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),3000);}
 async function position(){const permission=await Geolocation.checkPermissions();if(permission.location!=='granted'){const requested=await Geolocation.requestPermissions();if(requested.location!=='granted')throw Error('Izin lokasi belum diberikan.');}const result=await Geolocation.getCurrentPosition({enableHighAccuracy:true,timeout:15000});return result.coords;}
+async function resolvePrayerLocation(coords){
+ const previous=prayerLocation||{};
+ prayerLocation={...previous,latitude:coords.latitude,longitude:coords.longitude,label:previous.label||coords.latitude.toFixed(3)+', '+coords.longitude.toFixed(3)};
+ localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));
+ const node=document.querySelector('#dashboard-location-name');
+ if(node)node.textContent='⌖ '+(prayerLocation.city||'Mendeteksi lokasi…');
+ try{
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(coords.latitude)+'&lon='+encodeURIComponent(coords.longitude)+'&zoom=10&addressdetails=1&accept-language=id';
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw Error('Layanan nama lokasi tidak tersedia.');
+  const data=await response.json(),a=data.address||{};
+  let city=a.city_district||a.municipality||a.city||a.county||a.town||a.state_district||a.state||'';
+  city=String(city).replace(/^Kota Administrasi\\s+/i,'').replace(/^Kabupaten Administrasi\\s+/i,'').trim();
+  if(!city)throw Error('Nama wilayah tidak ditemukan.');
+  prayerLocation={...prayerLocation,city,label:city,geocodedAt:Date.now()};
+  localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));
+  const locationNode=document.querySelector('#dashboard-location-name');
+  if(locationNode)locationNode.textContent='⌖ '+city;
+ }catch(error){console.warn('Nama lokasi belum dapat ditentukan:',error);}
+}
 function savePrayerSchedule(data){prayerSchedule=data;localStorage.setItem('quran-prayer-schedule',JSON.stringify(data));localStorage.setItem('quran-prayer-schedule-saved-at',String(Date.now()));}
 async function fetchPrayerSchedule(coords,{silent=false}={}){const url='https://api.aladhan.com/v1/timings?latitude='+coords.latitude+'&longitude='+coords.longitude+'&method=20&school=0';const response=await fetch(url);if(!response.ok)throw Error('Tidak dapat terhubung ke layanan jadwal sholat.');const json=await response.json();if(json.code!==200||!json.data?.timings)throw Error('Data jadwal sholat tidak tersedia.');savePrayerSchedule(json.data);await syncPrayerReminders({force:true});if(!silent)toast('Jadwal sholat dan alarm beberapa bulan ke depan berhasil diperbarui.');if(S.page==='ibadah'&&S.ibadahTool==='prayer')renderPrayerSchedule();return json.data;}
 let prayerOnboardingLayer=null;
@@ -234,7 +254,7 @@ async function finishPrayerOnboarding(){
  prayerOnboardingWaitingForExactAlarm=false;
  if(prayerOnboardingLegacyOnly){localStorage.setItem('quran-exact-alarm-onboarding-v1','1');prayerOnboardingLegacyOnly=false;return;}
  if(prayerOnboardingLocationGranted){
-  try{const coords=await position();prayerLocation={latitude:coords.latitude,longitude:coords.longitude,label:coords.latitude.toFixed(3)+', '+coords.longitude.toFixed(3)};localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));await fetchPrayerSchedule(coords,{silent:true});toast('Pengaturan awal selesai. Jadwal dan alarm sholat berhasil disiapkan.');}
+  try{const coords=await position();await resolvePrayerLocation(coords);await fetchPrayerSchedule(coords,{silent:true});toast('Pengaturan awal selesai. Jadwal dan alarm sholat berhasil disiapkan.');}
   catch(error){toast(error.message||'Jadwal sholat belum dapat dimuat.');}
  }else toast('Izin lokasi belum diberikan. Anda dapat mengaktifkannya nanti dari Jadwal Sholat.');
 }
@@ -271,7 +291,7 @@ function showPermissionOnboarding(){
  layer.querySelector('[data-permission-later]').addEventListener('click',async()=>{prayerOnboardingLocationGranted=false;await finishPrayerOnboarding();});
  layer.querySelector('[data-permission-start]').addEventListener('click',async()=>{const action=layer.querySelector('[data-permission-start]');action.disabled=true;action.textContent='Meminta izin…';try{let status=await Geolocation.checkPermissions();if(status.location!=='granted')status=await Geolocation.requestPermissions();prayerOnboardingLocationGranted=status.location==='granted';}catch(error){console.warn('Izin lokasi:',error);}try{const reminder=window.Capacitor?.Plugins?.PrayerReminder;if(reminder)await reminder.requestNotificationPermission();}catch(error){console.warn('Izin notifikasi:',error);}await showExactAlarmStep();});
 }
-async function initializePrayerExperience(){try{const cached=localStorage.getItem('quran-prayer-schedule');if(cached){prayerSchedule=JSON.parse(cached);if(prayerSchedule?.timings)syncPrayerReminders();}}catch(error){localStorage.removeItem('quran-prayer-schedule');}showPermissionOnboarding();if(localStorage.getItem('quran-first-permissions-done')==='1'){try{const status=await Geolocation.checkPermissions();if(status.location==='granted'){const coords=await position();prayerLocation={latitude:coords.latitude,longitude:coords.longitude,label:coords.latitude.toFixed(3)+', '+coords.longitude.toFixed(3)};localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));await fetchPrayerSchedule(coords,{silent:true});}}catch(error){console.warn('Pemulihan jadwal sholat:',error);}}}
+async function initializePrayerExperience(){try{const cached=localStorage.getItem('quran-prayer-schedule');if(cached){prayerSchedule=JSON.parse(cached);if(prayerSchedule?.timings)syncPrayerReminders();}}catch(error){localStorage.removeItem('quran-prayer-schedule');}showPermissionOnboarding();if(localStorage.getItem('quran-first-permissions-done')==='1'){try{const status=await Geolocation.checkPermissions();if(status.location==='granted'){const coords=await position();await resolvePrayerLocation(coords);await fetchPrayerSchedule(coords,{silent:true});}}catch(error){console.warn('Pemulihan jadwal sholat:',error);}}}
 function tool(name){
  S.previousIbadahTool=S.ibadahTool;S.ibadahTool=name;S.page='ibadah-feature';render();
  const box=document.querySelector('#tool');if(!box)return;
