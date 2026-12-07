@@ -6,7 +6,7 @@ import {dailyDuas} from './data/daily-duas.js';
 import {renderIbadahFeature,handleIbadahFeatureClick,handleIbadahFeatureInput,handleIbadahFeatureChange} from './ibadah-features.js';
 import {getSurahs,getSurah,getAyah,getJuz,getJuzAudio,getSurahAudio,searchAyahs,getSurahWordTranslations} from './services/quran-api.js';
 const app=document.querySelector('#app');
-const S={page:'home',surahs:[],surah:null,detailType:'surah',detailName:'',search:'',searchAyahQuery:'',searchResults:[],searchLoading:false,bookmarks:JSON.parse(localStorage.getItem('quran-bookmarks')||'[]'),last:JSON.parse(localStorage.getItem('quran-last-read')||'null'),loading:false,reciter:localStorage.getItem('quran-reciter')||'ar.alafasy',arabicSize:localStorage.getItem('quran-arabic-size')||'30',translationSize:localStorage.getItem('quran-translation-size')||'13',lineSpacing:localStorage.getItem('quran-line-spacing')||'2.0',theme:localStorage.getItem('quran-theme')||'dark',wordTranslations:{},showWordTranslation:false,quranList:'surah',detailReturnPage:'quran',ibadahTool:null,previousIbadahTool:null,dailyVerse:null,dailyVerseDay:'',dailyVerseLoading:false,dailyVerseError:false};
+const S={page:'home',surahs:[],surah:null,detailType:'surah',detailName:'',search:'',searchAyahQuery:'',searchResults:[],searchLoading:false,bookmarks:JSON.parse(localStorage.getItem('quran-bookmarks')||'[]'),last:JSON.parse(localStorage.getItem('quran-last-read')||'null'),loading:false,reciter:localStorage.getItem('quran-reciter')||'ar.alafasy',arabicSize:localStorage.getItem('quran-arabic-size')||'30',translationSize:localStorage.getItem('quran-translation-size')||'13',lineSpacing:localStorage.getItem('quran-line-spacing')||'2.0',theme:localStorage.getItem('quran-theme')||'dark',wordTranslations:{},showWordTranslation:false,quranList:'surah',detailReturnPage:'quran',ibadahTool:null,previousIbadahTool:null,dailyVerse:null,dailyVerses:[],dailyVerseDay:'',dailyVerseLoading:false,dailyVerseError:false};
 let tasbih=0;
 let audioPlayer=null;
 let activeAudioButton=null;
@@ -67,8 +67,16 @@ function home(){
  const lastName=S.last?(S.surahs.find(x=>x.number===Number(S.last.number))?.englishName||S.last.name):'';
  const last=S.last?'<button class="continue dashboard-last" data-open="'+S.last.number+'" data-ayah="'+(S.last.ayah||1)+'"><span class="last-bookmark">۞</span><div><b>Terakhir dibaca: '+esc(lastName)+' ('+S.last.number+':'+S.last.ayah+')</b><small>Lanjutkan dari ayat terakhir</small></div><strong>Lanjutkan</strong></button>':'<button class="continue dashboard-last" data-page="quran"><span class="last-bookmark">۞</span><div><b>Mulai membaca Al-Qur’an</b><small>Pilih surah untuk memulai</small></div><strong>Mulai</strong></button>';
  const nextPrayer=getNextPrayerInfo();
- const verse=S.dailyVerse?'<div class="arabic">'+esc(S.dailyVerse.arabic)+'</div><p>“'+esc(S.dailyVerse.translation)+'”</p><small>QS. '+esc(S.dailyVerse.surah)+' : '+S.dailyVerse.ayah+'</small>':S.dailyVerseLoading?'<div class="daily-verse-loading">Memuat ayat pilihan hari ini...</div>':S.dailyVerseError?'<div class="daily-verse-loading">Ayat harian belum dapat dimuat.</div><button class="daily-verse-retry" data-refresh-daily-verse>Coba lagi</button>':'<div class="daily-verse-loading">Menyiapkan ayat pilihan hari ini...</div>';
- return '<section class="hero hero-quran dashboard-welcome"><label>ASSALAMU’ALAIKUM</label></section><section class="panel verse dashboard-verse"><label>AYAT PILIHAN HARI INI</label>'+verse+'</section><div class="dashboard-info-strip dashboard-prayer-strip"><div class="dashboard-next-prayer"><span>Sholat selanjutnya</span><b id="dashboard-next-name">'+esc(nextPrayer?.name||'—')+'</b><small id="dashboard-next-time">'+(nextPrayer?'Pukul '+esc(nextPrayer.time):'Jadwal belum tersedia')+'</small><strong id="dashboard-prayer-countdown">--:--:--</strong></div></div><section class="dashboard-last-section"><div class="heading"><h2>Terakhir dibaca</h2></div>'+last+'</section><div class="heading dashboard-menu-heading"><h2>Menu utama</h2></div><div class="tiles dashboard-tiles"><button data-page="quran">'+dashboardIcon('mushaf')+'<span class="tile-title">Mushaf</span><small>Mushaf Al-Qur’an</small></button><button data-page="bookmark">'+dashboardIcon('bookmark')+'<span class="tile-title">Bookmark</span><small>Tersimpan</small></button><button data-page="ibadah">'+dashboardIcon('mosque')+'<span class="tile-title">Ruang Ibadah</span><small>Jadwal Sholat</small></button><button data-page="ibadah" data-tool="tasbih">'+dashboardIcon('tasbih')+'<span class="tile-title">Tasbih</span><small>Tasbih Digital</small></button></div>';
+ const timings=prayerSchedule?.timings||{};
+ const prayerItems=[['Subuh',timings.Fajr],['Dzuhur',timings.Dhuhr],['Ashar',timings.Asr],['Maghrib',timings.Maghrib],['Isya',timings.Isha]];
+ const hijri=prayerSchedule?.date?.hijri;
+ const hijriDate=hijri?(hijri.day+' '+(hijri.month?.en||hijri.month?.ar||'')+' '+hijri.year+' H'):'Tanggal Hijriah mengikuti jadwal lokasi';
+ const locationName=prayerLocation?.city||'Lokasi perangkat';
+ const prayerCard='<section class="dashboard-prayer-card"><div class="dashboard-prayer-head"><div><h2>Jadwal Sholat &amp; Lokasi</h2><div class="dashboard-prayer-meta"><span>⌖ '+esc(locationName)+'</span><time>'+esc(hijriDate)+'</time></div></div></div><div class="dashboard-prayer-next"><div><strong id="dashboard-next-name">'+esc(nextPrayer?.name||'—')+'</strong><b id="dashboard-next-time">'+(nextPrayer?esc(nextPrayer.time):'--:--')+'</b><small>Sholat berikutnya</small></div><span id="dashboard-prayer-countdown">--:--:--</span></div><div class="dashboard-prayer-times">'+prayerItems.map(([name,time])=>'<div class="'+(nextPrayer?.name===name?'active':'')+'"><span>'+name+'</span><b>'+ (time?esc(String(time).slice(0,5)):'--:--')+'</b></div>').join('')+'</div></section>';
+ const verses=Array.isArray(S.dailyVerses)?S.dailyVerses:(S.dailyVerse?[S.dailyVerse]:[]);
+ const verseCards=verses.map((v,i)=>'<article class="dashboard-verse-slide"><small>AYAT HARIAN · '+(i+1)+'</small><div class="dashboard-verse-arabic">'+esc(v.arabic)+'</div><p>'+esc(v.translation)+'</p><b>QS. '+esc(v.surah)+' : '+v.ayah+'</b></article>').join('');
+ const verseContent=verseCards?'<div class="dashboard-verse-carousel" aria-label="Ayat harian">'+verseCards+'</div>':S.dailyVerseLoading?'<div class="daily-verse-loading">Memuat ayat harian...</div>':S.dailyVerseError?'<div class="daily-verse-loading">Ayat harian belum dapat dimuat.</div><button class="daily-verse-retry" data-refresh-daily-verse>Coba lagi</button>':'<div class="daily-verse-loading">Menyiapkan ayat harian...</div>';
+ return '<section class="hero hero-quran dashboard-welcome"><label>Assalamu’alaikum</label></section>'+prayerCard+'<section class="dashboard-daily-section"><div class="heading"><h2>Ayat Harian</h2><small>Geser untuk membaca ayat lainnya</small></div>'+verseContent+'</section><section class="dashboard-last-section"><div class="heading"><h2>Terakhir dibaca</h2></div>'+last+'</section><div class="heading dashboard-menu-heading"><h2>Menu utama</h2></div><div class="tiles dashboard-tiles"><button data-page="quran">'+dashboardIcon('mushaf')+'<span class="tile-title">Mushaf</span><small>Mushaf Al-Qur’an</small></button><button data-page="bookmark">'+dashboardIcon('bookmark')+'<span class="tile-title">Bookmark</span><small>Tersimpan</small></button><button data-page="ibadah">'+dashboardIcon('mosque')+'<span class="tile-title">Ruang Ibadah</span><small>Jadwal Sholat</small></button><button data-page="ibadah" data-tool="tasbih">'+dashboardIcon('tasbih')+'<span class="tile-title">Tasbih</span><small>Tasbih Digital</small></button></div>';
 }
 function juzListMarkup(){return Array.from({length:30},(_,i)=>'<button class="surah" data-juz="'+(i+1)+'"><span class="number">'+(i+1)+'</span><span><b>Juz '+(i+1)+'</b><small>Buka bagian juz '+(i+1)+'</small></span><strong>جزء</strong></button>').join('');}
 function quran(){
@@ -164,11 +172,11 @@ function updatePrayerCountdown(){
  const next=getNextPrayerInfo();
  const n=document.querySelector('#prayer-next-name'),c=document.querySelector('#prayer-countdown');
  const dashboardName=document.querySelector('#dashboard-next-name'),dashboardTime=document.querySelector('#dashboard-next-time'),dashboardCountdown=document.querySelector('#dashboard-prayer-countdown');
- if(!next){if(dashboardName)dashboardName.textContent='—';if(dashboardTime)dashboardTime.textContent='Aktifkan lokasi untuk jadwal';if(dashboardCountdown)dashboardCountdown.textContent='--:--:--';return;}
+ if(!next){if(dashboardName)dashboardName.textContent='—';if(dashboardTime)dashboardTime.textContent='--:--';if(dashboardCountdown)dashboardCountdown.textContent='--:--:--';if(n)n.textContent='—';if(c)c.textContent='--:--:--';return;}
  const now=new Date(),diff=Math.max(0,Math.floor((next.date-now)/1000)),h=String(Math.floor(diff/3600)).padStart(2,'0'),m=String(Math.floor(diff%3600/60)).padStart(2,'0'),sec=String(diff%60).padStart(2,'0'),countdown=h+':'+m+':'+sec;
  if(n)n.textContent=next.name;if(c)c.textContent=countdown;
  if(dashboardName)dashboardName.textContent=next.name;
- if(dashboardTime)dashboardTime.textContent='Pukul '+next.time;
+ if(dashboardTime)dashboardTime.textContent=next.time;
  if(dashboardCountdown)dashboardCountdown.textContent=countdown;
 }
 function wordTranslationMarkup(surahNumber,ayahNumber,fallback){
@@ -189,17 +197,14 @@ function getWibDateKey(){const wib=new Date(Date.now()+7*60*60*1000);return wib.
 function getDailyAyahNumber(dateKey){const [year,month,day]=dateKey.split('-').map(Number);const current=Date.UTC(year,month-1,day);const anchor=Date.UTC(2026,0,1);const dayIndex=Math.floor((current-anchor)/86400000);return ((dayIndex%6236)+6236)%6236+1;}
 async function loadDailyVerse(force=false){
  const dateKey=getWibDateKey();
- if(!force&&S.dailyVerseDay===dateKey&&S.dailyVerse)return;
+ if(!force&&S.dailyVerseDay===dateKey&&S.dailyVerses?.length)return;
  if(S.dailyVerseLoading)return;
- if(!force){try{const cached=JSON.parse(localStorage.getItem('quran-daily-verse')||'null');if(cached?.date===dateKey&&cached?.arabic&&cached?.translation){S.dailyVerse=cached;S.dailyVerseDay=dateKey;render();return;}}catch(error){console.warn('Cache ayat harian tidak dapat dibaca:',error);}}
- S.dailyVerse=null;S.dailyVerseDay='';S.dailyVerseLoading=true;S.dailyVerseError=false;if(S.page==='home')render();
+ if(!force){try{const cached=JSON.parse(localStorage.getItem('quran-daily-verse')||'null');if(cached?.date===dateKey&&Array.isArray(cached.verses)&&cached.verses.length){S.dailyVerses=cached.verses;S.dailyVerse=S.dailyVerses[0];S.dailyVerseDay=dateKey;render();return;}if(cached?.date===dateKey&&cached?.arabic&&cached?.translation){S.dailyVerse=cached;S.dailyVerses=[cached];S.dailyVerseDay=dateKey;}}catch(error){console.warn('Cache ayat harian tidak dapat dibaca:',error);}}
+ S.dailyVerse=null;S.dailyVerses=[];S.dailyVerseDay='';S.dailyVerseLoading=true;S.dailyVerseError=false;if(S.page==='home')render();
  try{
-  const globalAyah=getDailyAyahNumber(dateKey);
-  const editions=await getAyah(globalAyah);
-  const arabic=editions?.[0],translation=editions?.[1];
-  if(!arabic?.text||!translation?.text||!arabic?.surah?.englishName||!arabic?.numberInSurah)throw new Error('Data ayat harian dari sumber tidak lengkap.');
-  const verse={date:dateKey,arabic:arabic.text,translation:translation.text,surah:arabic.surah.englishName,ayah:arabic.numberInSurah,globalNumber:globalAyah};
-  S.dailyVerse=verse;S.dailyVerseDay=dateKey;localStorage.setItem('quran-daily-verse',JSON.stringify(verse));
+  const firstAyah=getDailyAyahNumber(dateKey);
+  const verses=await Promise.all([0,1,2].map(async offset=>{const globalAyah=((firstAyah-1+offset)%6236)+1;const editions=await getAyah(globalAyah);const arabic=editions?.[0],translation=editions?.[1];if(!arabic?.text||!translation?.text||!arabic?.surah?.englishName||!arabic?.numberInSurah)throw new Error('Data ayat harian dari sumber tidak lengkap.');return{date:dateKey,arabic:arabic.text,translation:translation.text,surah:arabic.surah.englishName,ayah:arabic.numberInSurah,globalNumber:globalAyah};}));
+  S.dailyVerses=verses;S.dailyVerse=verses[0];S.dailyVerseDay=dateKey;localStorage.setItem('quran-daily-verse',JSON.stringify({date:dateKey,verses}));
  }catch(error){console.error('Gagal memuat ayat harian:',error);S.dailyVerseError=true;}
  finally{S.dailyVerseLoading=false;if(S.page==='home')render();}
 }
