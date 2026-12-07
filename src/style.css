@@ -589,3 +589,8 @@
  .dashboard-prayer-times b{font-size:11px}
  .dashboard-verse-slide{flex-basis:91%}
 }
+
+/* Ayat harian dashboard dibuat ringkas agar kartu tidak memanjang */
+.dashboard-verse-slide{padding:12px 13px}
+.dashboard-verse-arabic{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:3.3em;margin:7px 0;font-size:21px;line-height:1.65}
+.dashboard-verse-slide p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.9em;max-height:2.9em;line-height:1.45}
