@@ -68,7 +68,7 @@ function home(){
  const last=S.last?'<button class="continue dashboard-last" data-open="'+S.last.number+'" data-ayah="'+(S.last.ayah||1)+'"><span class="last-bookmark">۞</span><div><b>Terakhir dibaca: '+esc(lastName)+' ('+S.last.number+':'+S.last.ayah+')</b><small>Lanjutkan dari ayat terakhir</small></div><strong>Lanjutkan</strong></button>':'<button class="continue dashboard-last" data-page="quran"><span class="last-bookmark">۞</span><div><b>Mulai membaca Al-Qur’an</b><small>Pilih surah untuk memulai</small></div><strong>Mulai</strong></button>';
  const nextPrayer=getNextPrayerInfo();
  const timings=prayerSchedule?.timings||{};
- const prayerItems=[['Subuh',timings.Fajr],['Dzuhur',timings.Dhuhr],['Ashar',timings.Asr],['Maghrib',timings.Maghrib],['Isya',timings.Isha]];
+ const prayerItems=[['Subuh',timings.Fajr],['Zuhur',timings.Dhuhr],['Ashar',timings.Asr],['Maghrib',timings.Maghrib],['Isya',timings.Isha]];
  const hijri=prayerSchedule?.date?.hijri;
  const hijriDate=hijri?(hijri.day+' '+(hijri.month?.en||hijri.month?.ar||'')+' '+hijri.year+' H'):'Tanggal Hijriah mengikuti jadwal lokasi';
  const locationName=prayerLocation?.city||'Lokasi perangkat';
