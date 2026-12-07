@@ -47,11 +47,10 @@ function content(){
  const selected=(items,value)=>items.find(x=>x[0]===value)?.[1]||items[0][1];
  const qari=reciters.find(r=>r[0]===S.reciter)?.[1]||reciters[0][1];
  const apiStatus=navigator.onLine?'online':'offline';
- const cacheStatus=('caches' in window)?'Cache perangkat aktif':'Cache belum tersedia';
  return '<div class="settings-page"><section class="settings-card settings-audio"><button class="settings-audio-icon" data-native-picker="reciter" aria-label="Pilih qari">◖))</button><button class="settings-audio-copy" data-native-picker="reciter"><b>Audio &amp; Murottal</b><span>Qari: <strong>'+esc(qari)+'</strong></span></button><span class="settings-chevron">›</span></section>'+
  '<section class="settings-card"><h2>Mode baca nyaman</h2><div class="setting-line"><span>Ukuran tulisan Arab</span><button data-native-picker="arabic">'+selected(arabicOptions,S.arabicSize)+'</button></div><div class="setting-line"><span>Ukuran terjemahan</span><button data-native-picker="translation">'+selected(translationOptions,S.translationSize)+'</button></div><div class="setting-line"><span>Jarak antarbaris</span><button data-native-picker="spacing">'+selected(spacingOptions,S.lineSpacing)+'</button></div></section>'+
  '<section class="settings-card"><h2>Tema aplikasi</h2><div class="theme-options"><button class="theme-choice '+(S.theme==='dark'?'selected':'')+'" data-theme-choice="dark">Gelap</button><button class="theme-choice '+(S.theme==='light'?'selected':'')+'" data-theme-choice="light">Terang</button><button class="theme-choice '+(S.theme==='system'?'selected':'')+'" data-theme-choice="system">Sistem</button></div></section>'+
- '<section class="settings-card settings-data"><h2>Data Al-Qur\'an</h2><div class="data-line"><span>AlQuran Cloud API</span><strong class="api-status '+apiStatus+'"><i></i>'+apiStatus+'</strong></div><p>'+cacheStatus+'</p></section>'+
+ '<section class="settings-card settings-data"><h2>Data Al-Qur\'an</h2><div class="data-line"><span>AlQuran Cloud API</span><strong class="api-status '+apiStatus+'"><i></i>'+apiStatus+'</strong></div></section>'+
  '<section class="settings-card settings-about"><h3>TENTANG APLIKASI</h3><div class="credit-row"><span>Developer</span><b>Abdul Hamid</b></div><div class="credit-row"><span>UI/UX Design</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Project Owner</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Versi Aplikasi</span><b>1.0.3</b></div><a class="github-project-link" href="https://github.com/hamidprojectapp/quran-premium" target="_blank" rel="noopener noreferrer"><span>GitHub Project</span><b>hamidprojectapp/quran-premium</b></a></section><p class="settings-copyright">Copyright © '+new Date().getFullYear()+' Hamid Project. All rights reserved.</p></div>';
 }
 function dashboardIcon(name){
@@ -199,18 +198,32 @@ async function loadDailyVerse(force=false){
  const dateKey=getWibDateKey();
  if(!force&&S.dailyVerseDay===dateKey&&S.dailyVerses?.length)return;
  if(S.dailyVerseLoading)return;
- const cacheKey='quran-daily-verse-v2';
- if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.date===dateKey&&cached.version===2&&Array.isArray(cached.verses)&&cached.verses.length===3){S.dailyVerses=cached.verses;S.dailyVerse=S.dailyVerses[0];S.dailyVerseDay=dateKey;render();return;}}catch(error){console.warn('Cache ayat harian tidak dapat dibaca:',error);}}
+ const cacheKey='quran-daily-verse-v3';
+ if(!force){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached?.date===dateKey&&cached.version===3&&Array.isArray(cached.verses)&&cached.verses.length===3){S.dailyVerses=cached.verses;S.dailyVerse=S.dailyVerses[0];S.dailyVerseDay=dateKey;render();return;}}catch(error){console.warn('Cache ayat harian tidak dapat dibaca:',error);}}
  S.dailyVerse=null;S.dailyVerses=[];S.dailyVerseDay='';S.dailyVerseLoading=true;S.dailyVerseError=false;if(S.page==='home')render();
  try{
-  const index=((getDailyVerseIndex(dateKey)%4)+4)%4;
-  const selected=await Promise.all([{number:112,name:'Al-Ikhlas',count:4},{number:113,name:'Al-Falaq',count:5},{number:114,name:'An-Nas',count:6}].map(async surah=>{
-   const editions=await getSurah(surah.number),arabic=editions?.[0],translation=editions?.[1];
-   const ayahIndex=index%surah.count,ar=arabic?.ayahs?.[ayahIndex],id=translation?.ayahs?.[ayahIndex];
-   if(!ar?.text||!id?.text||ar.numberInSurah!==ayahIndex+1)throw new Error('Data ayat '+surah.name+' tidak lengkap.');
-   return{date:dateKey,arabic:ar.text,translation:id.text,surah:surah.name,ayah:ar.numberInSurah,surahNumber:surah.number,globalNumber:ar.number};
+  const dayIndex=((getDailyVerseIndex(dateKey)%6236)+6236)%6236;
+  const candidateNumbers=Array.from({length:18},(_,i)=>((dayIndex+i*347)%6236)+1);
+  const results=await Promise.all(candidateNumbers.map(async number=>{
+   try{
+    const editions=await getAyah(number),ar=editions?.[0],id=editions?.[1];
+    if(!ar?.text||!id?.text)return null;
+    const arabicLength=Array.from(ar.text.replace(/[۞۩ـ\\s]/g,'')).length;
+    const translationLength=Array.from(id.text.trim()).length;
+    return{date:dateKey,arabic:ar.text,translation:id.text.trim(),surah:ar.surah?.englishName||ar.surah?.name||'Surah '+ar.surah?.number,ayah:ar.numberInSurah,surahNumber:ar.surah?.number,globalNumber:ar.number,arabicLength,translationLength};
+   }catch(error){console.warn('Kandidat ayat tidak dapat dimuat:',number,error);return null;}
   }));
-  S.dailyVerses=selected;S.dailyVerse=selected[0];S.dailyVerseDay=dateKey;localStorage.setItem(cacheKey,JSON.stringify({version:2,date:dateKey,verses:selected}));
+  const valid=results.filter(Boolean),selected=[];
+  for(const limits of [{arabic:105,translation:210},{arabic:145,translation:270}]){
+   for(const verse of valid){
+    if(selected.length>=3)break;
+    if(verse.arabicLength<=limits.arabic&&verse.translationLength<=limits.translation&&!selected.some(item=>item.surahNumber===verse.surahNumber))selected.push(verse);
+   }
+   if(selected.length>=3)break;
+  }
+  if(selected.length<3)throw new Error('Belum cukup ayat pendek yang berhasil dimuat. Silakan coba lagi.');
+  const clean=selected.map(({arabicLength,translationLength,...verse})=>verse);
+  S.dailyVerses=clean;S.dailyVerse=clean[0];S.dailyVerseDay=dateKey;localStorage.setItem(cacheKey,JSON.stringify({version:3,date:dateKey,verses:clean}));
  }catch(error){console.error('Gagal memuat ayat harian:',error);S.dailyVerseError=true;}
  finally{S.dailyVerseLoading=false;if(S.page==='home')render();}
 }
