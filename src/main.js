@@ -228,6 +228,8 @@ async function resolvePrayerLocation(coords){
  localStorage.setItem('quran-prayer-location',JSON.stringify(prayerLocation));
  const node=document.querySelector('#dashboard-location-name');
  if(node)node.textContent='⌖ '+(prayerLocation.city||'Mendeteksi lokasi…');
+ const cacheFresh=previous.city&&previous.geocodedAt&&Date.now()-previous.geocodedAt<30*24*60*60*1000&&Math.abs(Number(previous.latitude)-coords.latitude)<0.02&&Math.abs(Number(previous.longitude)-coords.longitude)<0.02;
+ if(cacheFresh)return;
  try{
   const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(coords.latitude)+'&lon='+encodeURIComponent(coords.longitude)+'&zoom=10&addressdetails=1&accept-language=id';
   const response=await fetch(url,{headers:{'Accept':'application/json'}});
