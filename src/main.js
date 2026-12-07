@@ -208,7 +208,7 @@ async function loadDailyVerse(force=false){
    try{
     const editions=await getAyah(number),ar=editions?.[0],id=editions?.[1];
     if(!ar?.text||!id?.text)return null;
-    const arabicLength=Array.from(ar.text.replace(/[۞۩ـ\\s]/g,'')).length;
+    const arabicLength=Array.from(ar.text.replace(/[۞۩ـ\s]/g,'')).length;
     const translationLength=Array.from(id.text.trim()).length;
     return{date:dateKey,arabic:ar.text,translation:id.text.trim(),surah:ar.surah?.englishName||ar.surah?.name||'Surah '+ar.surah?.number,ayah:ar.numberInSurah,surahNumber:ar.surah?.number,globalNumber:ar.number,arabicLength,translationLength};
    }catch(error){console.warn('Kandidat ayat tidak dapat dimuat:',number,error);return null;}
