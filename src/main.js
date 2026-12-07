@@ -155,8 +155,8 @@ async function syncPrayerReminders({force=false}={}){
 function getNextPrayerInfo(){
  const t=prayerSchedule?.timings;if(!t)return null;
  const now=new Date(),names=[['Subuh',t.Fajr],['Zuhur',t.Dhuhr],['Ashar',t.Asr],['Magrib',t.Maghrib],['Isya',t.Isha]];
- for(const [name,value] of names){const match=String(value||'').match(/^(\\d{1,2}):(\\d{2})/);if(!match)continue;const date=new Date();date.setHours(Number(match[1]),Number(match[2]),0,0);if(date>now)return{name,time:match[1].padStart(2,'0')+':'+match[2],date};}
- const fajr=String(t.Fajr||'').match(/^(\\d{1,2}):(\\d{2})/);if(!fajr)return null;
+ for(const [name,value] of names){const match=String(value||'').match(/^(\d{1,2}):(\d{2})/);if(!match)continue;const date=new Date();date.setHours(Number(match[1]),Number(match[2]),0,0);if(date>now)return{name,time:match[1].padStart(2,'0')+':'+match[2],date};}
+ const fajr=String(t.Fajr||'').match(/^(\d{1,2}):(\d{2})/);if(!fajr)return null;
  const date=new Date();date.setDate(date.getDate()+1);date.setHours(Number(fajr[1]),Number(fajr[2]),0,0);
  return{name:'Subuh',time:fajr[1].padStart(2,'0')+':'+fajr[2],date};
 }
