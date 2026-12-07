@@ -13,7 +13,7 @@ let activeAudioButton=null;
 let qiblaListener=null;
 let qiblaBearing=0;
 let currentHeading=0;
-let prayerCountdownTimer=null;
+let prayerCountdownTimer=null;\nlet dashboardPrayerTimer=null;
 let prayerSchedule=JSON.parse(localStorage.getItem('quran-prayer-schedule')||'null');
 let prayerAlarmSyncAt=0;
 let prayerLocation=JSON.parse(localStorage.getItem('quran-prayer-location')||'null');
@@ -28,8 +28,8 @@ const iconSvg=name=>{const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h
 const save=()=>localStorage.setItem('quran-bookmarks',JSON.stringify(S.bookmarks));
 const nav=(p,t,i)=>'<button class="nav-item '+(S.page===p?'active':'')+'" data-page="'+p+'"><span class="nav-icon">'+iconSvg(i)+'</span><span class="nav-label">'+t+'</span></button>';
 function render(){
- const pageHeader=S.page==='settings'?'<header class="settings-header"><div class="settings-header-copy"><h1>Lainnya</h1><b>Quran Premium</b><small>Teman dekat dalam setiap ayat</small></div><span class="profile settings-brand">A</span></header>':'<header><div class="logo">۞</div><div><b>Quran <em>Premium</em></b><small>Teman dekat dalam setiap ayat</small></div><span class="profile">A</span></header>';
- app.innerHTML='<div class="shell">'+pageHeader+'<main>'+content()+'</main><nav>'+nav('home','Beranda','home')+nav('quran','Al-Qur’an','book')+nav('bookmark','Tersimpan','bookmark')+nav('ibadah','Ibadah','compass')+nav('settings','Lainnya','settings')+'</nav></div>';
+ const pageHeader=S.page==='settings'?'<header class="settings-header"><div class="settings-header-copy"><h1>Pengaturan</h1><b>Quran Premium</b><small>Teman dekat dalam setiap ayat</small></div><span class="profile settings-brand">A</span></header>':'<header><div class="logo">۞</div><div><b>Quran <em>Premium</em></b><small>Teman dekat dalam setiap ayat</small></div><span class="profile">A</span></header>';
+ app.innerHTML='<div class="shell">'+pageHeader+'<main>'+content()+'</main><nav>'+nav('home','Beranda','home')+nav('quran','Al-Qur’an','book')+nav('bookmark','Tersimpan','bookmark')+nav('ibadah','Ibadah','compass')+nav('settings','Pengaturan','settings')+'</nav></div>';if(S.page==='home'){updatePrayerCountdown();if(!dashboardPrayerTimer)dashboardPrayerTimer=setInterval(updatePrayerCountdown,1000);}
 }
 function content(){
  if(S.page==='home')return home();
@@ -51,7 +51,7 @@ function content(){
  '<section class="settings-card"><h2>Mode baca nyaman</h2><div class="setting-line"><span>Ukuran tulisan Arab</span><button data-native-picker="arabic">'+selected(arabicOptions,S.arabicSize)+'</button></div><div class="setting-line"><span>Ukuran terjemahan</span><button data-native-picker="translation">'+selected(translationOptions,S.translationSize)+'</button></div><div class="setting-line"><span>Jarak antarbaris</span><button data-native-picker="spacing">'+selected(spacingOptions,S.lineSpacing)+'</button></div></section>'+
  '<section class="settings-card"><h2>Tema aplikasi</h2><div class="theme-options"><button class="theme-choice '+(S.theme==='dark'?'selected':'')+'" data-theme-choice="dark">Gelap</button><button class="theme-choice '+(S.theme==='light'?'selected':'')+'" data-theme-choice="light">Terang</button><button class="theme-choice '+(S.theme==='system'?'selected':'')+'" data-theme-choice="system">Sistem</button></div></section>'+
  '<section class="settings-card settings-data"><h2>Data Al-Qur\'an</h2><div class="data-line"><span>AlQuran Cloud API</span><strong class="api-status '+apiStatus+'"><i></i>'+apiStatus+'</strong></div><p>'+cacheStatus+'</p></section>'+
- '<section class="settings-card settings-about"><h3>TENTANG APLIKASI</h3><div class="credit-row"><span>Developer</span><b>Developer Quru Alafasy</b></div><div class="credit-row"><span>UI/UX Design</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Project Owner</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Versi Aplikasi</span><b>1.0.2</b></div><a class="github-project-link" href="https://github.com/hamidprojectapp/quran-premium" target="_blank" rel="noopener noreferrer"><span>GitHub Project</span><b>hamidprojectapp/quran-premium</b></a></section><p class="settings-copyright">Copyright © 2023 Hamid Project. All rights reserved.</p></div>';
+ '<section class="settings-card settings-about"><h3>TENTANG APLIKASI</h3><div class="credit-row"><span>Developer</span><b>Developer Quru Alafasy</b></div><div class="credit-row"><span>UI/UX Design</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Project Owner</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Versi Aplikasi</span><b>1.0.2</b></div><a class="github-project-link" href="https://github.com/hamidprojectapp/quran-premium" target="_blank" rel="noopener noreferrer"><span>GitHub Project</span><b>hamidprojectapp/quran-premium</b></a></section><p class="settings-copyright">Copyright © '+new Date().getFullYear()+' Hamid Project. All rights reserved.</p></div>';
 }
 function dashboardIcon(name){
  const icons={
@@ -65,10 +65,10 @@ function dashboardIcon(name){
 function home(){
  const lastName=S.last?(S.surahs.find(x=>x.number===Number(S.last.number))?.englishName||S.last.name):'';
  const last=S.last?'<button class="continue dashboard-last" data-open="'+S.last.number+'" data-ayah="'+(S.last.ayah||1)+'"><span class="last-bookmark">۞</span><div><b>Terakhir dibaca: '+esc(lastName)+' ('+S.last.number+':'+S.last.ayah+')</b><small>Lanjutkan dari ayat terakhir</small></div><strong>Lanjutkan</strong></button>':'<button class="continue dashboard-last" data-page="quran"><span class="last-bookmark">۞</span><div><b>Mulai membaca Al-Qur’an</b><small>Pilih surah untuk memulai</small></div><strong>Mulai</strong></button>';
- const fajr=prayerSchedule?.timings?.Fajr?String(prayerSchedule.timings.Fajr).slice(0,5):'—';
+ const nextPrayer=getNextPrayerInfo();
  let target=104;try{target=Number(JSON.parse(localStorage.getItem('quran-tracker-v2')||'{}')?.goal?.dailyTarget)||104;}catch{}
  const verse=S.dailyVerse?'<div class="arabic">'+esc(S.dailyVerse.arabic)+'</div><p>“'+esc(S.dailyVerse.translation)+'”</p><small>QS. '+esc(S.dailyVerse.surah)+' : '+S.dailyVerse.ayah+'</small>':S.dailyVerseLoading?'<div class="daily-verse-loading">Memuat ayat pilihan hari ini...</div>':S.dailyVerseError?'<div class="daily-verse-loading">Ayat harian belum dapat dimuat.</div><button class="daily-verse-retry" data-refresh-daily-verse>Coba lagi</button>':'<div class="daily-verse-loading">Menyiapkan ayat pilihan hari ini...</div>';
- return '<section class="hero hero-quran dashboard-welcome"><label>ASSALAMU’ALAIKUM</label></section><section class="panel verse dashboard-verse"><label>AYAT PILIHAN HARI INI</label>'+verse+'</section><div class="dashboard-info-strip"><span>Jadwal Sholat: <b>Subuh '+esc(fajr)+'</b></span><i></i><span>Tilawah Harian: <b>'+target+' ayat</b></span></div><section class="dashboard-last-section"><div class="heading"><h2>Terakhir dibaca</h2></div>'+last+'</section><div class="heading dashboard-menu-heading"><h2>Menu utama</h2></div><div class="tiles dashboard-tiles"><button data-page="quran">'+dashboardIcon('mushaf')+'<span class="tile-title">Mushaf</span><small>Mushaf Al-Qur’an</small></button><button data-page="bookmark">'+dashboardIcon('bookmark')+'<span class="tile-title">Bookmark</span><small>Tersimpan</small></button><button data-page="ibadah">'+dashboardIcon('mosque')+'<span class="tile-title">Ruang Ibadah</span><small>Jadwal Sholat</small></button><button data-page="ibadah" data-tool="tasbih">'+dashboardIcon('tasbih')+'<span class="tile-title">Tasbih</span><small>Tasbih Digital</small></button></div>';
+ return '<section class="hero hero-quran dashboard-welcome"><label>ASSALAMU’ALAIKUM</label></section><section class="panel verse dashboard-verse"><label>AYAT PILIHAN HARI INI</label>'+verse+'</section><div class="dashboard-info-strip dashboard-prayer-strip"><div class="dashboard-next-prayer"><span>Sholat selanjutnya</span><b id="dashboard-next-name">'+esc(nextPrayer?.name||'—')+'</b><small id="dashboard-next-time">'+(nextPrayer?'Pukul '+esc(nextPrayer.time):'Jadwal belum tersedia')+'</small><strong id="dashboard-prayer-countdown">--:--:--</strong></div><i></i><span class="dashboard-tilawah">Tilawah Harian: <b>'+target+' ayat</b></span></div><section class="dashboard-last-section"><div class="heading"><h2>Terakhir dibaca</h2></div>'+last+'</section><div class="heading dashboard-menu-heading"><h2>Menu utama</h2></div><div class="tiles dashboard-tiles"><button data-page="quran">'+dashboardIcon('mushaf')+'<span class="tile-title">Mushaf</span><small>Mushaf Al-Qur’an</small></button><button data-page="bookmark">'+dashboardIcon('bookmark')+'<span class="tile-title">Bookmark</span><small>Tersimpan</small></button><button data-page="ibadah">'+dashboardIcon('mosque')+'<span class="tile-title">Ruang Ibadah</span><small>Jadwal Sholat</small></button><button data-page="ibadah" data-tool="tasbih">'+dashboardIcon('tasbih')+'<span class="tile-title">Tasbih</span><small>Tasbih Digital</small></button></div>';
 }
 function juzListMarkup(){return Array.from({length:30},(_,i)=>'<button class="surah" data-juz="'+(i+1)+'"><span class="number">'+(i+1)+'</span><span><b>Juz '+(i+1)+'</b><small>Buka bagian juz '+(i+1)+'</small></span><strong>جزء</strong></button>').join('');}
 function quran(){
@@ -152,14 +152,24 @@ async function syncPrayerReminders({force=false}={}){
   if(note)note.textContent='Jadwal alarm belum berhasil diperbarui. Periksa koneksi internet dan izin alarm Android.';
  }
 }
+function getNextPrayerInfo(){
+ const t=prayerSchedule?.timings;if(!t)return null;
+ const now=new Date(),names=[['Subuh',t.Fajr],['Zuhur',t.Dhuhr],['Ashar',t.Asr],['Magrib',t.Maghrib],['Isya',t.Isha]];
+ for(const [name,value] of names){const match=String(value||'').match(/^(\\d{1,2}):(\\d{2})/);if(!match)continue;const date=new Date();date.setHours(Number(match[1]),Number(match[2]),0,0);if(date>now)return{name,time:match[1].padStart(2,'0')+':'+match[2],date};}
+ const fajr=String(t.Fajr||'').match(/^(\\d{1,2}):(\\d{2})/);if(!fajr)return null;
+ const date=new Date();date.setDate(date.getDate()+1);date.setHours(Number(fajr[1]),Number(fajr[2]),0,0);
+ return{name:'Subuh',time:fajr[1].padStart(2,'0')+':'+fajr[2],date};
+}
 function updatePrayerCountdown(){
- if(!prayerSchedule)return;
- const t=prayerSchedule.timings,now=new Date(),names=[['Subuh',t.Fajr],['Zuhur',t.Dhuhr],['Ashar',t.Asr],['Magrib',t.Maghrib],['Isya',t.Isha]];
- let next=null,nextDate=null;
- for(const item of names){const parts=String(item[1]).split(':');const d=new Date();d.setHours(Number(parts[0]),Number(parts[1]),0,0);if(d>now){next=item[0];nextDate=d;break;}}
- if(!next){const parts=String(t.Fajr).split(':');next='Subuh';nextDate=new Date();nextDate.setDate(nextDate.getDate()+1);nextDate.setHours(Number(parts[0]),Number(parts[1]),0,0);}
- const diff=Math.max(0,Math.floor((nextDate-now)/1000)),h=String(Math.floor(diff/3600)).padStart(2,'0'),m=String(Math.floor(diff%3600/60)).padStart(2,'0'),sec=String(diff%60).padStart(2,'0');
- const n=document.querySelector('#prayer-next-name'),c=document.querySelector('#prayer-countdown');if(n)n.textContent=next;if(c)c.textContent=h+':'+m+':'+sec;
+ const next=getNextPrayerInfo();
+ const n=document.querySelector('#prayer-next-name'),c=document.querySelector('#prayer-countdown');
+ const dashboardName=document.querySelector('#dashboard-next-name'),dashboardTime=document.querySelector('#dashboard-next-time'),dashboardCountdown=document.querySelector('#dashboard-prayer-countdown');
+ if(!next){if(dashboardName)dashboardName.textContent='—';if(dashboardTime)dashboardTime.textContent='Aktifkan lokasi untuk jadwal';if(dashboardCountdown)dashboardCountdown.textContent='--:--:--';return;}
+ const now=new Date(),diff=Math.max(0,Math.floor((next.date-now)/1000)),h=String(Math.floor(diff/3600)).padStart(2,'0'),m=String(Math.floor(diff%3600/60)).padStart(2,'0'),sec=String(diff%60).padStart(2,'0'),countdown=h+':'+m+':'+sec;
+ if(n)n.textContent=next.name;if(c)c.textContent=countdown;
+ if(dashboardName)dashboardName.textContent=next.name;
+ if(dashboardTime)dashboardTime.textContent='Pukul '+next.time;
+ if(dashboardCountdown)dashboardCountdown.textContent=countdown;
 }
 function wordTranslationMarkup(surahNumber,ayahNumber,fallback){
  const words=S.wordTranslations[surahNumber+':'+ayahNumber];
