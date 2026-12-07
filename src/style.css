@@ -517,3 +517,19 @@
 .dashboard-next-prayer strong{grid-column:1/-1;font-size:13px;letter-spacing:.5px;color:#e0c17a}
 .dashboard-prayer-strip .dashboard-tilawah{font-size:11px;white-space:nowrap}
 :root[data-theme="light"] .dashboard-next-prayer b,:root[data-theme="light"] .dashboard-next-prayer strong{color:#8b672b}
+
+
+/* Dashboard: jadwal sholat ringkas dalam satu baris */
+.dashboard-prayer-strip{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:stretch;padding:13px 15px}
+.dashboard-next-prayer{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:12px;row-gap:5px;text-align:left}
+.dashboard-next-prayer span{grid-column:1/-1;font-size:10px;line-height:1.2;letter-spacing:.35px}
+.dashboard-next-prayer b{grid-column:1;grid-row:2;font-size:15px;line-height:1.2;white-space:nowrap}
+.dashboard-next-prayer small{grid-column:2;grid-row:2;font-size:12px;line-height:1.2;white-space:nowrap}
+.dashboard-next-prayer strong{grid-column:3;grid-row:2;font-size:14px;line-height:1.2;letter-spacing:.3px;white-space:nowrap;text-align:right}
+@media(max-width:380px){
+ .dashboard-prayer-strip{padding:11px 10px}
+ .dashboard-next-prayer{column-gap:7px}
+ .dashboard-next-prayer b{font-size:13px}
+ .dashboard-next-prayer small{font-size:10px}
+ .dashboard-next-prayer strong{font-size:12px}
+}
