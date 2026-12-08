@@ -594,3 +594,43 @@
 .dashboard-verse-slide{padding:12px 13px}
 .dashboard-verse-arabic{margin:7px 0;font-size:21px;line-height:1.8;overflow-wrap:anywhere}
 .dashboard-verse-slide p{margin:0 0 9px;line-height:1.55;white-space:normal;overflow:visible;}
+
+
+/* Penyempurnaan kontras dashboard mode terang */
+:root[data-theme="light"] .dashboard-welcome label{color:#8b672b}
+:root[data-theme="light"] .dashboard-prayer-head h2,
+:root[data-theme="light"] .dashboard-prayer-next strong,
+:root[data-theme="light"] .dashboard-prayer-next>span,
+:root[data-theme="light"] .dashboard-prayer-times>div.active span{color:#8b672b}
+:root[data-theme="light"] .dashboard-verse-slide>small,
+:root[data-theme="light"] .dashboard-verse-slide>b{color:#8b672b}
+:root[data-theme="light"] .dashboard-verse-arabic{color:#76571f}
+:root[data-theme="light"] .dashboard-daily-section>.heading h2{color:#183b30}
+
+/* Pengaturan: ukuran teks dan kartu sedikit diperkecil */
+.settings-page{gap:11px}
+.settings-card{padding:15px 17px;border-radius:17px}
+.settings-card h2{font-size:17px;margin-bottom:10px}
+.settings-audio{min-height:82px;padding:12px}
+.settings-audio-icon{width:50px;height:50px;flex-basis:50px}
+.settings-audio-copy b{font-size:16px}
+.settings-audio-copy span{font-size:13px}
+.setting-line{min-height:42px;font-size:14px}
+.setting-line button{font-size:14px;padding:6px 0}
+.settings-page .theme-choice{min-height:42px;font-size:13px}
+.settings-data .data-line{font-size:13px}
+.settings-about{padding:15px 17px}
+.settings-about h3{font-size:13px}
+.settings-about .credit-row{padding:6px 0;font-size:13px}
+.settings-about .github-project-link{padding:6px 0;font-size:13px}
+.settings-about .github-project-link span,
+.settings-about .github-project-link b{font-size:13px}
+.settings-copyright{font-size:11px}
+@media(max-width:390px){
+ .settings-card{padding:13px 14px}
+ .settings-about{padding:13px 14px}
+ .settings-page{gap:10px}
+ .settings-audio{min-height:76px}
+ .settings-audio-icon{width:46px;height:46px;flex-basis:46px}
+ .settings-about .credit-row,.settings-about .github-project-link{grid-template-columns:98px minmax(0,1fr)}
+}
