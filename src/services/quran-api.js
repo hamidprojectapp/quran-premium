@@ -14,9 +14,23 @@ export const getJuz = async n => Promise.all([
   request('/juz/' + n + '/id.indonesian')
 ]);
 
-export const getSurahAudio = (n, edition = 'ar.alafasy') => request('/surah/' + n + '/' + edition);
+export const getBismillahAudio = async (edition = 'ar.alafasy') => (await request('/ayah/1/' + edition)).audio;
 
-export const getJuzAudio = (n, edition = 'ar.alafasy') => request('/juz/' + n + '/' + edition);
+export const getSurahAudio = async (n, edition = 'ar.alafasy') => {
+  const [surah, bismillahAudio] = await Promise.all([
+    request('/surah/' + n + '/' + edition),
+    getBismillahAudio(edition)
+  ]);
+  return { ...surah, bismillahAudio };
+};
+
+export const getJuzAudio = async (n, edition = 'ar.alafasy') => {
+  const [juz, bismillahAudio] = await Promise.all([
+    request('/juz/' + n + '/' + edition),
+    getBismillahAudio(edition)
+  ]);
+  return { ...juz, bismillahAudio };
+};
 
 export const searchAyahs = keyword => request('/search/' + encodeURIComponent(keyword) + '/all/id.indonesian');
 
