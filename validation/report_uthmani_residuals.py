@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Create a read-only, compact report of Tanzil vs AlQuran Cloud Uthmani residuals."""
-import csv
+"""Create a read-only plain-text report of Tanzil vs AlQuran Cloud residuals."""
 import json
 import unicodedata
 import urllib.request
-from collections import Counter
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 REF = BASE / "tanzil-uthmani.txt"
 API_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani"
-OUT = BASE / "residual-uthmani-detail.tsv"
+OUT = BASE / "residual-uthmani-detail.txt"
 
 def load_tanzil():
     data = {}
@@ -43,24 +41,21 @@ def main():
     ref, api = load_tanzil(), load_api()
     keys = sorted(set(ref) & set(api))
     residual = [key for key in keys if display_normalize(ref[key]) != display_normalize(api[key])]
-    with OUT.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f, delimiter="\t", quoting=csv.QUOTE_MINIMAL)
-        writer.writerow(["ayat", "tanzil_text", "alquran_cloud_text",
-                         "tanzil_characters", "api_characters"])
+    with OUT.open("w", encoding="utf-8") as f:
+        f.write("LAPORAN PERBEDAAN TEKS UTSMANI\n")
+        f.write(f"Total ayat diperiksa: {len(keys)}\n")
+        f.write(f"Sisa perbedaan: {len(residual)}\n")
+        f.write("=" * 72 + "\n")
         for s, a in residual:
-            writer.writerow([
-                f"{s}:{a}", ref[(s,a)], api[(s,a)],
-                char_summary(ref[(s,a)]), char_summary(api[(s,a)])
-            ])
+            f.write(f"\nAYAT {s}:{a}\n")
+            f.write(f"TANZIL        : {ref[(s,a)]}\n")
+            f.write(f"ALQURAN CLOUD : {api[(s,a)]}\n")
+            f.write(f"Karakter Tanzil: {char_summary(ref[(s,a)])}\n")
+            f.write(f"Karakter API   : {char_summary(api[(s,a)])}\n")
+            f.write("-" * 72 + "\n")
     print(f"Total ayat diperiksa: {len(keys)}")
     print(f"Sisa perbedaan: {len(residual)}")
-    print(f"Laporan lengkap: {OUT}")
-    print("\nDaftar nomor ayat (dikelompokkan per surah):")
-    by_surah = {}
-    for s, a in residual:
-        by_surah.setdefault(s, []).append(a)
-    for s, ayahs in by_surah.items():
-        print(f"{s}: " + ", ".join(map(str, ayahs)))
+    print(f"Laporan teks biasa: {OUT}")
 
 if __name__ == "__main__":
     main()
