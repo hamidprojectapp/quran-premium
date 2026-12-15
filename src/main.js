@@ -4,9 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import {dailyDuas} from './data/daily-duas.js';
 import {renderIbadahFeature,handleIbadahFeatureClick,handleIbadahFeatureInput,handleIbadahFeatureChange} from './ibadah-features.js';
-import {getSurahs,getSurah,getAyah,getJuz,getJuzAudio, getBismillahAudio,getSurahAudio,searchAyahs,getSurahWordTranslations} from './services/quran-api.js';
-const tafsirCache=new Map();
-async function getSurahTafsir(number){const n=Number(number);if(!tafsirCache.has(n)){const promise=fetch('https://equran.id/api/v2/tafsir/'+n).then(async response=>{if(!response.ok)throw new Error('Tafsir gagal dimuat ('+response.status+').');const json=await response.json();if(json.code!==200||!Array.isArray(json.data?.tafsir))throw new Error('Format data tafsir tidak valid.');return json.data.tafsir;}).catch(error=>{tafsirCache.delete(n);throw error;});tafsirCache.set(n,promise);}return tafsirCache.get(n);}
+import {getSurahs,getSurah,getAyah,getJuz,getJuzAudio, getBismillahAudio,getSurahAudio,searchAyahs,getSurahWordTranslations,getSurahTafsir} from './services/quran-api.js';
 const app=document.querySelector('#app');
 const S={page:'home',surahs:[],surah:null,detailType:'surah',detailName:'',search:'',searchAyahQuery:'',searchResults:[],searchLoading:false,bookmarks:JSON.parse(localStorage.getItem('quran-bookmarks')||'[]'),last:JSON.parse(localStorage.getItem('quran-last-read')||'null'),loading:false,reciter:localStorage.getItem('quran-reciter')||'ar.alafasy',arabicSize:localStorage.getItem('quran-arabic-size')||'30',translationSize:localStorage.getItem('quran-translation-size')||'13',lineSpacing:localStorage.getItem('quran-line-spacing')||'2.0',theme:localStorage.getItem('quran-theme')||'dark',wordTranslations:{},showWordTranslation:false,quranList:'surah',detailReturnPage:'quran',ibadahTool:null,previousIbadahTool:null,dailyVerse:null,dailyVerses:[],dailyVerseDay:'',dailyVerseLoading:false,dailyVerseError:false};
 let tasbih=0;
@@ -52,8 +50,8 @@ function content(){
  return '<div class="settings-page"><section class="settings-card settings-audio"><button class="settings-audio-icon" data-native-picker="reciter" aria-label="Pilih qari">◖))</button><button class="settings-audio-copy" data-native-picker="reciter"><b>Audio &amp; Murottal</b><span>Qari: <strong>'+esc(qari)+'</strong></span></button><span class="settings-chevron">›</span></section>'+
  '<section class="settings-card"><h2>Mode baca nyaman</h2><div class="setting-line"><span>Ukuran tulisan Arab</span><button data-native-picker="arabic">'+selected(arabicOptions,S.arabicSize)+'</button></div><div class="setting-line"><span>Ukuran terjemahan</span><button data-native-picker="translation">'+selected(translationOptions,S.translationSize)+'</button></div><div class="setting-line"><span>Jarak antarbaris</span><button data-native-picker="spacing">'+selected(spacingOptions,S.lineSpacing)+'</button></div></section>'+
  '<section class="settings-card"><h2>Tema aplikasi</h2><div class="theme-options"><button class="theme-choice '+(S.theme==='dark'?'selected':'')+'" data-theme-choice="dark">Gelap</button><button class="theme-choice '+(S.theme==='light'?'selected':'')+'" data-theme-choice="light">Terang</button><button class="theme-choice '+(S.theme==='system'?'selected':'')+'" data-theme-choice="system">Sistem</button></div></section>'+
- '<section class="settings-card settings-data"><h2>Data Al-Qur\'an</h2><div class="data-line"><span>AlQuran Cloud API</span><strong class="api-status '+apiStatus+'"><i></i>'+apiStatus+'</strong></div></section>'+
- '<section class="settings-card settings-about"><h3>TENTANG APLIKASI</h3><div class="credit-row"><span>Developer</span><b>Abdul Hamid</b></div><div class="credit-row"><span>UI/UX Design</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Project Owner</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Versi Aplikasi</span><b>1.0.3</b></div><a class="github-project-link" href="https://github.com/hamidprojectapp/quran-premium" target="_blank" rel="noopener noreferrer"><span>GitHub Project</span><b>hamidprojectapp/quran-premium</b></a></section><p class="settings-copyright">Copyright © '+new Date().getFullYear()+' Hamid Project. All rights reserved.</p></div>';
+ '<section class="settings-card settings-data"><h2>Data Al-Qur\'an</h2><div class="data-line"><span>Sumber data utama</span><strong>eQuran API v2</strong></div><div class="data-line"><span>Status koneksi</span><strong class="api-status '+apiStatus+'"><i></i>'+apiStatus+'</strong></div></section>'+
+ '<section class="settings-card settings-about"><h3>TENTANG APLIKASI</h3><div class="credit-row"><span>Developer</span><b>Abdul Hamid</b></div><div class="credit-row"><span>UI/UX Design</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Project Owner</span><b>Abdul Hamid</b></div><div class="credit-row"><span>Versi Aplikasi</span><b>1.0.5</b></div><a class="github-project-link" href="https://github.com/hamidprojectapp/quran-premium" target="_blank" rel="noopener noreferrer"><span>GitHub Project</span><b>hamidprojectapp/quran-premium</b></a><div class="credit-row"><span>Referensi pentashihan</span><b>Lajnah Pentashihan Mushaf Al-Qur\'an, Kementerian Agama Republik Indonesia</b></div></section><p class="settings-copyright">Copyright © '+new Date().getFullYear()+' Hamid Project. All rights reserved.</p></div>';
 }
 function dashboardIcon(name){
  const icons={
@@ -335,8 +333,33 @@ function tool(name){
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.tafsir){const [sn,an]=b.dataset.tafsir.split(':').map(Number);const panel=b.closest('.ayah')?.querySelector('.tafsir-content');if(!panel)return;if(panel.dataset.loaded==='1'){panel.hidden=!panel.hidden;b.textContent=panel.hidden?'Baca Tafsir':'Tutup Tafsir';return;}panel.hidden=false;panel.innerHTML='<p>Memuat tafsir...</p>';b.disabled=true;try{const rows=await getSurahTafsir(sn);const item=rows.find(x=>Number(x.ayat)===an);const tafsir=item?.teks||item?.tafsir||item?.text;if(!tafsir)throw new Error('Tafsir ayat tidak tersedia.');panel.innerHTML='<div class="tafsir-heading">TAFSIR AYAT</div><p>'+esc(tafsir)+'</p>';panel.dataset.loaded='1';b.textContent='Tutup Tafsir';}catch(error){panel.innerHTML='<p>'+esc(error.message||'Gagal memuat tafsir.')+'</p>';b.textContent='Coba Lagi';}finally{b.disabled=false;}return;}
- if(await handleIbadahFeatureClick(b,toast))return;
+ if(b.dataset.tafsir){
+const [sn,an]=b.dataset.tafsir.split(':').map(Number);
+const panel=b.closest('.ayah')?.querySelector('.tafsir-content');
+if(!panel)return;
+if(panel.dataset.loaded==='1'){
+panel.hidden=!panel.hidden;
+b.textContent=panel.hidden?'Baca Tafsir':'Tutup Tafsir';
+return;
+}
+panel.hidden=false;
+panel.innerHTML='<p>Memuat tafsir...</p>';
+b.disabled=true;
+try{
+const rows=await getSurahTafsir(sn);
+const item=rows.find(x=>Number(x.ayat)===an)||rows[an-1];
+const tafsir=item?.teks||item?.tafsir||item?.text;
+if(!tafsir)throw Error('Tafsir ayat tidak tersedia.');
+panel.innerHTML='<div class="tafsir-heading">TAFSIR AYAT</div><p>'+esc(tafsir)+'</p>';
+panel.dataset.loaded='1';
+b.textContent='Tutup Tafsir';
+}catch(error){
+panel.innerHTML='<p>'+esc(error.message||'Gagal memuat tafsir.')+'</p>';
+b.textContent='Coba Lagi';
+}finally{b.disabled=false;}
+return;
+}
+if(await handleIbadahFeatureClick(b,toast))return;
  if(b.hasAttribute('data-tracker-back')){S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
  if(b.hasAttribute('data-feature-back')){handleHardwareBack();return;}
  if(b.hasAttribute('data-ibadah-back')){handleHardwareBack();return;}
