@@ -634,3 +634,35 @@
  .settings-audio-icon{width:46px;height:46px;flex-basis:46px}
  .settings-about .credit-row,.settings-about .github-project-link{grid-template-columns:98px minmax(0,1fr)}
 }
+
+/* Pengaturan: kartu sumber data Al-Qur'an */
+.settings-data{gap:0}
+.settings-data h2{margin:0 0 15px;color:var(--gold);font-size:12px;letter-spacing:.7px}
+.settings-data .data-source-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 0}
+.settings-data .data-source-row+.data-source-row{border-top:1px solid #d8b66a35}
+.settings-data .data-source-label{font-size:11px;color:#a9beb4;letter-spacing:.25px}
+.settings-data .data-source-value-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.settings-data .data-source-value{font-size:14px;line-height:1.45;color:#f0f5f1;font-weight:600}
+.settings-data .data-source-note{font-size:12px;line-height:1.5;color:#c0cec6}
+.settings-data .api-status{font-size:11px;text-transform:capitalize;flex-shrink:0}
+.settings-data .api-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#48c982}
+.settings-data .api-status.offline:before{background:#e4a16b}
+:root[data-theme="light"] .settings-data .data-source-label{color:#718078}
+:root[data-theme="light"] .settings-data .data-source-value{color:#183b30}
+:root[data-theme="light"] .settings-data .data-source-note{color:#63766c}
+
+/* Pengaturan: kartu sumber data Al-Qur'an */
+.settings-data{gap:0}
+.settings-data h2{margin:0 0 15px;color:var(--gold);font-size:12px;letter-spacing:.7px}
+.settings-data .data-source-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 0}
+.settings-data .data-source-row+.data-source-row{border-top:1px solid #d8b66a35}
+.settings-data .data-source-label{font-size:11px;color:#a9beb4;letter-spacing:.25px}
+.settings-data .data-source-value-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.settings-data .data-source-value{font-size:14px;line-height:1.45;color:#f0f5f1;font-weight:600}
+.settings-data .data-source-note{font-size:12px;line-height:1.5;color:#c0cec6}
+.settings-data .api-status{font-size:11px;text-transform:capitalize;flex-shrink:0}
+.settings-data .api-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#48c982}
+.settings-data .api-status.offline:before{background:#e4a16b}
+:root[data-theme="light"] .settings-data .data-source-label{color:#718078}
+:root[data-theme="light"] .settings-data .data-source-value{color:#183b30}
+:root[data-theme="light"] .settings-data .data-source-note{color:#63766c}

@@ -1,0 +1,8 @@
+]633;E;echo "AUDIT SUMBER DATA QURAN PREMIUM";33552f70-6373-4994-940b-35c09853f1fb]633;CAUDIT SUMBER DATA QURAN PREMIUM
+Target endpoint: https://equran.id/api/v2
+Tanggal: Sun Dec 13 18:34:34 UTC 2026
+==========================================
+
+REFERENSI API DAN SUMBER DATA LAMA:
+
+REFERENSI PENGAMBILAN DATA:

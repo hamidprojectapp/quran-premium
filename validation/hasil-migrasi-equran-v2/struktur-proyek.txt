@@ -1,0 +1,52 @@
+]633;E;echo "STRUKTUR PROYEK QURAN PREMIUM";54a77b29-72eb-4866-b444-bb4c6ef6d454]633;CSTRUKTUR PROYEK QURAN PREMIUM
+==============================
+
+FOLDER UTAMA:
+total 11M
+drwxrwxrwx+  12 codespace root      4.0K Dec  8 16:59 .
+drwxr-xrwx+   5 codespace root      4.0K Nov 16 09:20 ..
+drwxrwxrwx+   8 codespace root      4.0K Dec 13 18:17 .git
+drwxrwxrwx+   3 codespace codespace 4.0K Dec  7 14:06 .github
+-rw-rw-rw-    1 codespace codespace  171 Nov 16 09:24 .gitignore
+-rw-rw-rw-    1 codespace codespace  676 Nov 15 18:56 README.md
+-rw-rw-rw-    1 codespace codespace 3.6M Nov 16 08:48 adhan.mp3
+-rw-rw-rw-    1 codespace codespace 2.9M Nov 16 08:48 adhan_fajr.mp3
+drwxr-xr-x+   7 codespace codespace 4.0K Dec  8 16:31 android
+-rw-rw-rw-    1 codespace codespace 2.5M Nov 15 20:45 app-icon_quran.png
+-rw-rw-rw-    1 codespace codespace   92 Nov 15 18:56 capacitor.config.json
+drwxrwxrwx+   3 codespace codespace 4.0K Dec  8 16:31 dist
+-rw-rw-rw-    1 codespace codespace  446 Dec  7 14:06 index.html
+drwxrwxrwx+ 100 codespace codespace 4.0K Dec  7 14:41 node_modules
+-rw-rw-rw-    1 codespace codespace  74K Dec  8 16:31 package-lock.json
+-rw-rw-rw-    1 codespace codespace  463 Dec  7 14:41 package.json
+drwxrwxrwx+   2 codespace codespace 4.0K Dec  5 07:21 public
+drwxrwxr-x+   2 codespace codespace 4.0K Dec  7 14:05 resources
+drwxrwxrwx+   2 codespace codespace 4.0K Dec  5 07:03 screenshots
+-rw-rw-rw-    1 codespace codespace 1.4M Nov 15 20:45 splash-screen.png
+drwxrwxrwx+   4 codespace codespace 4.0K Dec  8 16:31 src
+drwxrwxrwx+   8 codespace codespace 4.0K Dec 13 18:34 validation
+
+DAFTAR FILE KODE:
+
+KONFIGURASI PACKAGE:
+{
+  "name": "quran-premium",
+  "private": true,
+  "version": "1.0.3",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/geolocation": "^7.1.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "vite": "^6.3.5"
+  }
+}
