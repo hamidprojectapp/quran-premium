@@ -40,7 +40,7 @@ function content(){
  if(S.page==='ibadah')return ibadah();
  if(S.page==='tracker')return '<div class="tracker-screen"><button class="back tracker-screen-back" data-tracker-back>‹ Kembali ke Ruang Ibadah</button>'+renderIbadahFeature('tracker')+'</div>';
  if(S.page==='ibadah-feature')return '<div class="tracker-screen"><button class="back tracker-screen-back" data-feature-back>‹ Kembali ke Ruang Ibadah</button><div id="tool"></div></div>';
- const reciters=[['ar.alafasy','Mishary Rashid Alafasy'],['ar.abdurrahmaansudais','Abdurrahman As-Sudais'],['ar.husary','Mahmoud Khalil Al-Husary'],['ar.husarymujawwad','Mahmoud Khalil Al-Husary (Mujawwad)'],['ar.minshawi','Muhammad Siddiq Al-Minshawi'],['ar.muhammadayyoub','Muhammad Ayyub'],['ar.muhammadjibreel','Muhammad Jibreel'],['ar.mahermuaiqly','Maher Al-Muaiqly'],['ar.shaatree','Abu Bakr Ash-Shaatree']];
+ const reciters=[['equran.01','Abdullah Al-Juhany'],['equran.02','Abdul-Muhsin Al-Qasim'],['ar.abdurrahmaansudais','Abdurrahman As-Sudais'],['equran.04','Ibrahim Al-Dossari'],['ar.alafasy','Misyari Rasyid Al-Afasi'],['equran.06','Yasser Al-Dosari']];
  const arabicOptions=[['26','Kecil'],['30','Sedang'],['34','Besar'],['38','Sangat besar']];
  const translationOptions=[['12','Kecil'],['13','Sedang'],['15','Besar'],['17','Sangat besar']];
  const spacingOptions=[['1.6','Rapat'],['2.0','Normal'],['2.4','Renggang'],['2.8','Sangat renggang']];
@@ -373,7 +373,7 @@ if(await handleIbadahFeatureClick(b,toast))return;
  if(b.dataset.list==='juz'){S.quranList='juz';document.querySelectorAll('[data-list]').forEach(x=>x.classList.toggle('selected',x.dataset.list==='juz'));document.querySelector('#list').innerHTML=juzListMarkup();}
  if(b.dataset.list==='surah'){S.quranList='surah';S.search='';render();}
  if(b.dataset.nativePicker){
-  const reciters=[['ar.alafasy','Mishary Rashid Alafasy'],['ar.abdurrahmaansudais','Abdurrahman As-Sudais'],['ar.husary','Mahmoud Khalil Al-Husary'],['ar.husarymujawwad','Mahmoud Khalil Al-Husary (Mujawwad)'],['ar.minshawi','Muhammad Siddiq Al-Minshawi'],['ar.muhammadayyoub','Muhammad Ayyub'],['ar.muhammadjibreel','Muhammad Jibreel'],['ar.mahermuaiqly','Maher Al-Muaiqly'],['ar.shaatree','Abu Bakr Ash-Shaatree']];
+  const reciters=[['equran.01','Abdullah Al-Juhany'],['equran.02','Abdul-Muhsin Al-Qasim'],['ar.abdurrahmaansudais','Abdurrahman As-Sudais'],['equran.04','Ibrahim Al-Dossari'],['ar.alafasy','Misyari Rasyid Al-Afasi'],['equran.06','Yasser Al-Dosari']];
   const groups={reciter:{title:'Pilih Qari',items:reciters},arabic:{title:'Ukuran tulisan Arab',items:[['26','Kecil'],['30','Sedang'],['34','Besar'],['38','Sangat besar']]},translation:{title:'Ukuran terjemahan',items:[['12','Kecil'],['13','Sedang'],['15','Besar'],['17','Sangat besar']]},spacing:{title:'Jarak antarbaris',items:[['1.6','Rapat'],['2.0','Normal'],['2.4','Renggang'],['2.8','Sangat renggang']]}};
   const group=groups[b.dataset.nativePicker],key=b.dataset.nativePicker;
   try{
