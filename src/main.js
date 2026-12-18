@@ -8,6 +8,11 @@ import {getSurahs,getSurah,getAyah,getJuz,getJuzAudio, getBismillahAudio,getSura
 const app=document.querySelector('#app');
 const S={page:'home',surahs:[],surah:null,detailType:'surah',detailName:'',search:'',searchAyahQuery:'',searchResults:[],searchLoading:false,bookmarks:JSON.parse(localStorage.getItem('quran-bookmarks')||'[]'),last:JSON.parse(localStorage.getItem('quran-last-read')||'null'),loading:false,reciter:localStorage.getItem('quran-reciter')||'ar.alafasy',arabicSize:localStorage.getItem('quran-arabic-size')||'30',translationSize:localStorage.getItem('quran-translation-size')||'13',lineSpacing:localStorage.getItem('quran-line-spacing')||'2.0',theme:localStorage.getItem('quran-theme')||'dark',wordTranslations:{},showWordTranslation:false,quranList:'surah',detailReturnPage:'quran',ibadahTool:null,previousIbadahTool:null,dailyVerse:null,dailyVerses:[],dailyVerseDay:'',dailyVerseLoading:false,dailyVerseError:false};
 let tasbih=0;
+let equranDuas=[];
+let doaGroup='Semua';
+let doaQuery='';
+let doaSelected=null;
+let doaLoading=false;
 let audioPlayer=null;
 let activeAudioButton=null;
 let qiblaListener=null;
@@ -94,6 +99,43 @@ function detail(){
 function renderDuaList(query=''){
  const filtered=dailyDuas.filter(d=>(d.title+' '+d.meaning+' '+d.source).toLowerCase().includes(query.toLowerCase()));
  return '<div class="dua-search"><input id="dua-search" placeholder="Cari doa harian..." value="'+esc(query)+'"></div><div class="dua-count">'+filtered.length+' dari '+dailyDuas.length+' doa</div><div class="dua-list">'+(filtered.map((d,i)=>'<article class="dua-card"><div class="dua-card-top"><span class="number">'+(dailyDuas.indexOf(d)+1)+'</span><b>'+esc(d.title)+'</b><button class="read-mark" data-share-quote="'+esc(d.arabic)+'" data-share-source="'+esc(d.title+' · '+d.source)+'">Bagikan</button></div><div class="arabic dua-arabic">'+d.arabic+'</div><p class="dua-latin">'+esc(d.latin)+'</p><p class="dua-meaning">'+esc(d.meaning)+'</p><small class="dua-source">Sumber: '+esc(d.source)+'</small></article>').join('')||'<p class="empty">Doa tidak ditemukan.</p>')+'</div>';
+}
+function renderEquranDuaList(){
+ const groups=['Semua',...new Set(equranDuas.map(d=>d.grup).filter(Boolean))];
+ const filtered=equranDuas.filter(d=>(doaGroup==='Semua'||d.grup===doaGroup)&&[d.nama,d.grup,d.idn,d.tr,...(d.tag||[])].join(' ').toLowerCase().includes(doaQuery.toLowerCase()));
+ return '<div class="equran-doa-search"><input id="equran-doa-search" placeholder="Cari nama doa atau tag..." value="'+esc(doaQuery)+'"></div><div class="equran-doa-groups">'+groups.map(g=>'<button class="equran-doa-group '+(doaGroup===g?'selected':'')+'" data-doa-group="'+esc(g)+'">'+esc(g)+'</button>').join('')+'</div><div class="dua-count">'+filtered.length+' dari '+equranDuas.length+' doa dan dzikir</div><div class="dua-list">'+(filtered.map(d=>'<button class="equran-doa-item" data-doa-detail="'+Number(d.id)+'"><span class="equran-doa-item-copy"><b>'+esc(d.nama||'Doa')+'</b><small>'+esc(d.grup||'Doa & Dzikir')+'</small></span><span class="equran-doa-item-arrow">›</span></button>').join('')||'<p class="empty">Doa tidak ditemukan.</p>')+'</div>';
+}
+function renderEquranDuaDetail(d){
+ return '<button class="back equran-doa-back" data-doa-back-list>‹ Kembali ke daftar doa</button><article class="dua-card equran-doa-detail"><label>'+esc(d.grup||'DOA & DZIKIR')+'</label><h2>'+esc(d.nama||'Doa')+'</h2><div class="arabic dua-arabic">'+esc(d.ar||'')+'</div><p class="dua-latin">'+esc(d.tr||'')+'</p><p class="dua-meaning">'+esc(d.idn||'')+'</p>'+(d.tentang?'<div class="equran-doa-about"><b>Keterangan &amp; Sumber</b><p>'+esc(d.tentang)+'</p></div>':'')+'<div class="equran-doa-tags">'+(d.tag||[]).map(t=>'<span>#'+esc(t)+'</span>').join(' ')+'</div></article>';
+}
+async function loadEquranDuas(force=false){
+ const box=document.querySelector('#equran-doa-content');if(!box)return;
+ if(equranDuas.length&&!force){box.innerHTML=renderEquranDuaList();return;}
+ if(doaLoading)return;
+ doaLoading=true;box.innerHTML='<p class="empty">Memuat 228 doa dan dzikir...</p>';
+ try{
+  const response=await fetch('https://equran.id/api/doa');
+  if(!response.ok)throw new Error('Server doa tidak dapat dihubungi ('+response.status+').');
+  const payload=await response.json();
+  if(payload.status!=='success'||!Array.isArray(payload.data))throw new Error('Format data doa dari eQuran tidak sesuai.');
+  equranDuas=payload.data;doaGroup='Semua';doaQuery='';doaSelected=null;
+  box.innerHTML=renderEquranDuaList();
+ }catch(error){
+  box.innerHTML='<p class="empty">'+esc(error.message||'Gagal memuat daftar doa.')+'</p><button class="gold-button" data-doa-retry>Coba Lagi</button>';
+ }finally{doaLoading=false;}
+}
+async function openEquranDua(id){
+ const box=document.querySelector('#equran-doa-content');if(!box)return;
+ doaSelected=Number(id);box.innerHTML='<p class="empty">Memuat detail doa...</p>';
+ try{
+  const response=await fetch('https://equran.id/api/doa/'+encodeURIComponent(doaSelected));
+  if(!response.ok)throw new Error('Detail doa tidak dapat dimuat ('+response.status+').');
+  const payload=await response.json();
+  if(payload.status!=='success'||!payload.data)throw new Error('Data detail doa tidak ditemukan.');
+  box.innerHTML=renderEquranDuaDetail(payload.data);
+ }catch(error){
+  box.innerHTML='<button class="back" data-doa-back-list>‹ Kembali ke daftar doa</button><p class="empty">'+esc(error.message||'Gagal memuat detail doa.')+'</p><button class="gold-button" data-doa-detail="'+doaSelected+'">Coba Lagi</button>';
+ }
 }
 function prayerMarkup(){
  const saved=prayerLocation?'<small class="prayer-location">Lokasi terakhir: '+esc(prayerLocation.label||'Lokasi tersimpan')+'</small>':'';
@@ -319,7 +361,7 @@ function tool(name){
  const box=document.querySelector('#tool');if(!box)return;
  if(['adhkar','matsurat','hijri','zakat','inspiration'].includes(name)){box.innerHTML=renderIbadahFeature(name);return;}
  if(name==='tasbih')box.innerHTML='<div class="panel tool"><label>DZIKIR HARIAN</label><h2>Tasbih Digital</h2><div class="count" id="count">'+tasbih+'</div><p>Subhanallah · Alhamdulillah · Allahu Akbar</p><button class="gold-button" id="tap">TAP UNTUK BERDZIKIR</button><button class="reset" id="reset">Atur ulang</button></div>';
- if(name==='duas')box.innerHTML='<div class="panel tool"><label>DOA HARIAN</label><h2>25 Doa Harian</h2><p>Kumpulan doa sehari-hari beserta bacaan Arab, latin, arti, dan sumber.</p>'+renderDuaList()+'</div>';
+ if(name==='duas'){box.innerHTML='<div class="panel tool"><label>DOA &amp; DZIKIR</label><h2>228 Doa eQuran</h2><p>Kumpulan doa dan dzikir dengan bacaan Arab, latin, terjemahan, serta sumber.</p><div id="equran-doa-content"><p class="empty">Memuat daftar doa...</p></div></div>';loadEquranDuas();return;}
  if(name==='asma'){
  const names=[
  ['الرَّحْمَٰنُ','Ar-Rahman','Yang Maha Pengasih'],['الرَّحِيمُ','Ar-Rahim','Yang Maha Penyayang'],['الْمَلِكُ','Al-Malik','Yang Maha Merajai'],['الْقُدُّوسُ','Al-Quddus','Yang Maha Suci'],['السَّلَامُ','As-Salam','Yang Maha Memberi Keselamatan'],['الْمُؤْمِنُ','Al-Mu’min','Yang Maha Memberi Keamanan'],['الْمُهَيْمِنُ','Al-Muhaymin','Yang Maha Memelihara'],['الْعَزِيزُ','Al-Aziz','Yang Maha Perkasa'],['الْجَبَّارُ','Al-Jabbar','Yang Maha Kuasa'],['الْمُتَكَبِّرُ','Al-Mutakabbir','Yang Maha Megah'],['الْخَالِقُ','Al-Khaliq','Yang Maha Pencipta'],['الْبَارِئُ','Al-Bari','Yang Maha Mengadakan'],['الْمُصَوِّرُ','Al-Musawwir','Yang Maha Membentuk Rupa'],['الْغَفَّارُ','Al-Ghaffar','Yang Maha Pengampun'],['الْقَهَّارُ','Al-Qahhar','Yang Maha Menundukkan'],['الْوَهَّابُ','Al-Wahhab','Yang Maha Pemberi Karunia'],['الرَّزَّاقُ','Ar-Razzaq','Yang Maha Pemberi Rezeki'],['الْفَتَّاحُ','Al-Fattah','Yang Maha Pembuka Rahmat'],['الْعَلِيمُ','Al-Alim','Yang Maha Mengetahui'],['الْقَابِضُ','Al-Qabid','Yang Maha Menyempitkan'],['الْبَاسِطُ','Al-Basit','Yang Maha Melapangkan'],['الْخَافِضُ','Al-Khafid','Yang Maha Merendahkan'],['الرَّافِعُ','Ar-Rafi','Yang Maha Meninggikan'],['الْمُعِزُّ','Al-Mu’izz','Yang Maha Memuliakan'],['الْمُذِلُّ','Al-Mudhill','Yang Maha Menghinakan'],['السَّمِيعُ','As-Sami','Yang Maha Mendengar'],['الْبَصِيرُ','Al-Basir','Yang Maha Melihat'],['الْحَكَمُ','Al-Hakam','Yang Maha Menetapkan'],['الْعَدْلُ','Al-Adl','Yang Maha Adil'],['اللَّطِيفُ','Al-Latif','Yang Maha Lembut'],['الْخَبِيرُ','Al-Khabir','Yang Maha Mengenal'],['الْحَلِيمُ','Al-Halim','Yang Maha Penyantun'],['الْعَظِيمُ','Al-Azim','Yang Maha Agung'],['الْغَفُورُ','Al-Ghafur','Yang Maha Pengampun'],['الشَّكُورُ','Ash-Shakur','Yang Maha Menghargai'],['الْعَلِيُّ','Al-Ali','Yang Maha Tinggi'],['الْكَبِيرُ','Al-Kabir','Yang Maha Besar'],['الْحَفِيظُ','Al-Hafiz','Yang Maha Memelihara'],['الْمُقِيتُ','Al-Muqit','Yang Maha Pemberi Kecukupan'],['الْحَسِيبُ','Al-Hasib','Yang Maha Membuat Perhitungan'],['الْجَلِيلُ','Al-Jalil','Yang Maha Luhur'],['الْكَرِيمُ','Al-Karim','Yang Maha Pemurah'],['الرَّقِيبُ','Ar-Raqib','Yang Maha Mengawasi'],['الْمُجِيبُ','Al-Mujib','Yang Maha Mengabulkan'],['الْوَاسِعُ','Al-Wasi','Yang Maha Luas'],['الْحَكِيمُ','Al-Hakim','Yang Maha Bijaksana'],['الْوَدُودُ','Al-Wadud','Yang Maha Mengasihi'],['الْمَجِيدُ','Al-Majid','Yang Maha Mulia'],['الْبَاعِثُ','Al-Ba’ith','Yang Maha Membangkitkan'],['الشَّهِيدُ','Ash-Shahid','Yang Maha Menyaksikan'],['الْحَقُّ','Al-Haqq','Yang Maha Benar'],['الْوَكِيلُ','Al-Wakil','Yang Maha Memelihara'],['الْقَوِيُّ','Al-Qawiyy','Yang Maha Kuat'],['الْمَتِينُ','Al-Matin','Yang Maha Kokoh'],['الْوَلِيُّ','Al-Waliyy','Yang Maha Melindungi'],['الْحَمِيدُ','Al-Hamid','Yang Maha Terpuji'],['الْمُحْصِي','Al-Muhsi','Yang Maha Menghitung'],['الْمُبْدِئُ','Al-Mubdi','Yang Maha Memulai'],['الْمُعِيدُ','Al-Mu’id','Yang Maha Mengembalikan'],['الْمُحْيِي','Al-Muhyi','Yang Maha Menghidupkan'],['الْمُمِيتُ','Al-Mumit','Yang Maha Mematikan'],['الْحَيُّ','Al-Hayy','Yang Maha Hidup'],['الْقَيُّومُ','Al-Qayyum','Yang Maha Mandiri'],['الْوَاجِدُ','Al-Wajid','Yang Maha Menemukan'],['الْمَاجِدُ','Al-Majid','Yang Maha Mulia'],['الْوَاحِدُ','Al-Wahid','Yang Maha Esa'],['الْأَحَدُ','Al-Ahad','Yang Maha Tunggal'],['الصَّمَدُ','As-Samad','Tempat Meminta Segala Sesuatu'],['الْقَادِرُ','Al-Qadir','Yang Maha Menentukan'],['الْمُقْتَدِرُ','Al-Muqtadir','Yang Maha Berkuasa'],['الْمُقَدِّمُ','Al-Muqaddim','Yang Maha Mendahulukan'],['الْمُؤَخِّرُ','Al-Mu’akhkhir','Yang Maha Mengakhirkan'],['الْأَوَّلُ','Al-Awwal','Yang Maha Awal'],['الْآخِرُ','Al-Akhir','Yang Maha Akhir'],['الظَّاهِرُ','Az-Zahir','Yang Maha Nyata'],['الْبَاطِنُ','Al-Batin','Yang Maha Tersembunyi'],['الْوَالِي','Al-Wali','Yang Maha Memerintah'],['الْمُتَعَالِي','Al-Muta’ali','Yang Maha Tinggi'],['الْبَرُّ','Al-Barr','Yang Maha Dermawan'],['التَّوَّابُ','At-Tawwab','Yang Maha Penerima Tobat'],['الْمُنْتَقِمُ','Al-Muntaqim','Yang Maha Pemberi Balasan'],['الْعَفُوُّ','Al-Afuww','Yang Maha Pemaaf'],['الرَّؤُوفُ','Ar-Ra’uf','Yang Maha Belas Kasih'],['مَالِكُ الْمُلْكِ','Malikul Mulk','Yang Maha Menguasai Kerajaan'],['ذُو الْجَلَالِ وَالْإِكْرَامِ','Dzul Jalali wal Ikram','Yang Memiliki Kebesaran dan Kemuliaan'],['الْمُقْسِطُ','Al-Muqsit','Yang Maha Adil'],['الْجَامِعُ','Al-Jami','Yang Maha Mengumpulkan'],['الْغَنِيُّ','Al-Ghaniyy','Yang Maha Kaya'],['الْمُغْنِي','Al-Mughni','Yang Maha Memberi Kekayaan'],['الْمَانِعُ','Al-Mani','Yang Maha Mencegah'],['الضَّارُّ','Ad-Darr','Yang Maha Menentukan Bahaya'],['النَّافِعُ','An-Nafi','Yang Maha Memberi Manfaat'],['النُّورُ','An-Nur','Yang Maha Bercahaya'],['الْهَادِي','Al-Hadi','Yang Maha Memberi Petunjuk'],['الْبَدِيعُ','Al-Badi','Yang Maha Pencipta Keindahan'],['الْبَاقِي','Al-Baqi','Yang Maha Kekal'],['الْوَارِثُ','Al-Warith','Yang Maha Pewaris'],['الرَّشِيدُ','Ar-Rashid','Yang Maha Membimbing'],['الصَّبُورُ','As-Sabur','Yang Maha Sabar']
@@ -359,7 +401,11 @@ b.textContent='Coba Lagi';
 }finally{b.disabled=false;}
 return;
 }
-if(await handleIbadahFeatureClick(b,toast))return;
+if(b.dataset.doaDetail){openEquranDua(b.dataset.doaDetail);return;}
+ if(b.dataset.doaGroup!==undefined){doaGroup=b.dataset.doaGroup;const area=document.querySelector('#equran-doa-content');if(area)area.innerHTML=renderEquranDuaList();return;}
+ if(b.hasAttribute('data-doa-back-list')){doaSelected=null;const area=document.querySelector('#equran-doa-content');if(area)area.innerHTML=renderEquranDuaList();return;}
+ if(b.hasAttribute('data-doa-retry')){loadEquranDuas(true);return;}
+ if(await handleIbadahFeatureClick(b,toast))return;
  if(b.hasAttribute('data-tracker-back')){S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
  if(b.hasAttribute('data-feature-back')){handleHardwareBack();return;}
  if(b.hasAttribute('data-ibadah-back')){handleHardwareBack();return;}
@@ -432,6 +478,7 @@ applyTheme();
 document.addEventListener('change',e=>{handleIbadahFeatureChange(e);if(e.target.id==='reciter-select'){S.reciter=e.target.value;localStorage.setItem('quran-reciter',S.reciter);toast('Pilihan qari disimpan. Buka surah berikutnya untuk menggunakan suara ini.');}if(e.target.id==='arabic-size'){S.arabicSize=e.target.value;localStorage.setItem('quran-arabic-size',S.arabicSize);applyReadingSettings();toast('Ukuran tulisan Arab disimpan.');}if(e.target.id==='translation-size'){S.translationSize=e.target.value;localStorage.setItem('quran-translation-size',S.translationSize);applyReadingSettings();toast('Ukuran terjemahan disimpan.');}if(e.target.id==='line-spacing'){S.lineSpacing=e.target.value;localStorage.setItem('quran-line-spacing',S.lineSpacing);applyReadingSettings();toast('Jarak antarbaris disimpan.');}});
 document.addEventListener('change',e=>{const n=e.target.dataset.prayerEnabled||e.target.dataset.prayerLead||e.target.dataset.prayerSound;if(n){if(!prayerSettings[n])prayerSettings[n]={enabled:true,lead:'0',sound:n==='Subuh'?'fajr':'adhan'};if(e.target.dataset.prayerEnabled)prayerSettings[n].enabled=e.target.checked;if(e.target.dataset.prayerLead)prayerSettings[n].lead=e.target.value;if(e.target.dataset.prayerSound)prayerSettings[n].sound=e.target.value;localStorage.setItem('quran-prayer-settings',JSON.stringify(prayerSettings));syncPrayerReminders({force:true});toast('Pengaturan pengingat '+n+' disimpan.');}});
 document.addEventListener('input',e=>{handleIbadahFeatureInput(e);if(e.target.id==='dua-search'){const box=document.querySelector('#tool');if(box){const query=e.target.value;const filtered=dailyDuas.filter(d=>(d.title+' '+d.meaning+' '+d.source).toLowerCase().includes(query.toLowerCase()));const count=box.querySelector('.dua-count');if(count)count.textContent=filtered.length+' dari '+dailyDuas.length+' doa';const list=box.querySelector('.dua-list');if(list)list.innerHTML=filtered.map(d=>'<article class=\"dua-card\"><div class=\"dua-card-top\"><span class=\"number\">'+(dailyDuas.indexOf(d)+1)+'</span><b>'+esc(d.title)+'</b></div><div class=\"arabic dua-arabic\">'+d.arabic+'</div><p class=\"dua-latin\">'+esc(d.latin)+'</p><p class=\"dua-meaning\">'+esc(d.meaning)+'</p><small class=\"dua-source\">Sumber: '+esc(d.source)+'</small></article>').join('')||'<p class=\"empty\">Doa tidak ditemukan.</p>';}}if(e.target.id==='search'){S.search=e.target.value;const arr=S.surahs.filter(x=>(x.name+' '+x.englishName+' '+x.number).toLowerCase().includes(S.search.toLowerCase()));document.querySelector('#list').innerHTML=arr.map(card).join('')||'<p class="empty">Surah tidak ditemukan.</p>'; }});
+document.addEventListener('input',e=>{if(e.target.id==='equran-doa-search'){doaQuery=e.target.value;const area=document.querySelector('#equran-doa-content');if(area)area.innerHTML=renderEquranDuaList();}});
 function handleHardwareBack(){
  if(S.page==='tracker'){S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
  if(S.page==='ibadah-feature'){if(S.ibadahTool==='prayer-settings'&&S.previousIbadahTool==='prayer'){tool('prayer');return;}if(prayerCountdownTimer){clearInterval(prayerCountdownTimer);prayerCountdownTimer=null;}if(qiblaListener){qiblaListener.remove();qiblaListener=null;window.Capacitor?.Plugins?.QiblaCompass?.stop();}S.page='ibadah';S.ibadahTool=null;S.previousIbadahTool=null;render();return;}
