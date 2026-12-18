@@ -666,3 +666,12 @@
 :root[data-theme="light"] .settings-data .data-source-label{color:#718078}
 :root[data-theme="light"] .settings-data .data-source-value{color:#183b30}
 :root[data-theme="light"] .settings-data .data-source-note{color:#63766c}
+
+
+/* Rapikan baris aksi pada setiap ayat di layar ponsel */
+.ayah-top{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:10px}
+.ayah-actions{display:grid;grid-template-columns:repeat(3,max-content);align-items:center;justify-content:start;gap:8px;min-width:0}
+.ayah-actions .audio-play,.ayah-actions .read-mark{min-height:34px;padding:6px 9px;font-size:10px;white-space:nowrap}
+.ayah-actions .heart{width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #d8b66a55;border-radius:50%;font-size:20px;line-height:1}
+.ayah-actions .heart.saved{color:#e7bb75}
+@media(max-width:380px){.ayah-actions{grid-template-columns:repeat(2,max-content);gap:7px}.ayah-actions .audio-play,.ayah-actions .read-mark{font-size:9px;padding:5px 8px}}
