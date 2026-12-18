@@ -675,3 +675,18 @@
 .ayah-actions .heart{width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #d8b66a55;border-radius:50%;font-size:20px;line-height:1}
 .ayah-actions .heart.saved{color:#e7bb75}
 @media(max-width:380px){.ayah-actions{grid-template-columns:repeat(2,max-content);gap:7px}.ayah-actions .audio-play,.ayah-actions .read-mark{font-size:9px;padding:5px 8px}}
+
+
+/* eQuran Doa Harian - isolated styles */
+.equran-doa-search{margin:14px 0 10px}
+.equran-doa-search input{width:100%;padding:13px 14px;border:1px solid #d8b66a55;border-radius:12px;background:#102e27;color:#fff;font-size:12px;outline:none}
+.equran-doa-groups{display:flex;gap:7px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:thin}
+.equran-doa-group{flex:0 0 auto;padding:8px 11px;border:1px solid rgba(216,182,106,.3);border-radius:20px;background:rgba(255,255,255,.04);color:inherit;font-size:10px;font-weight:700}
+.equran-doa-group.selected{background:#d8b66a;color:#102e27;border-color:#d8b66a}
+.equran-doa-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 15px;border:1px solid rgba(216,182,106,.24);border-radius:14px;background:linear-gradient(145deg,#102e27,#0b2721);color:inherit;text-align:left}
+.equran-doa-item-copy{display:grid;gap:5px}.equran-doa-item-copy b{font-size:12px;color:#f1e7c9}.equran-doa-item-copy small{font-size:10px;color:var(--muted)}
+.equran-doa-item-arrow{color:var(--gold);font-size:22px}
+.equran-doa-detail{margin-top:12px}.equran-doa-detail h2{margin:8px 0 12px;font-size:18px}.equran-doa-detail .dua-arabic{white-space:normal}.equran-doa-about{margin-top:15px;padding-top:13px;border-top:1px solid rgba(216,182,106,.22)}.equran-doa-about b{color:var(--gold);font-size:11px}.equran-doa-about p{white-space:pre-line;font-size:11px;line-height:1.8;color:var(--muted)}
+.equran-doa-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.equran-doa-tags span{padding:5px 8px;border-radius:12px;background:rgba(216,182,106,.12);color:var(--gold);font-size:10px}
+.equran-doa-back{margin-bottom:8px}
+:root[data-theme="light"] .equran-doa-item{background:#fffefa;border-color:#e5dfcf}:root[data-theme="light"] .equran-doa-item-copy b{color:#805d22}:root[data-theme="light"] .equran-doa-search input{background:#fffefa;color:#183b30}
